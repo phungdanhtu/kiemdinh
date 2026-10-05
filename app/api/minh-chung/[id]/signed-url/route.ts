@@ -29,6 +29,26 @@ function createRequestSupabaseClient(authorization: string) {
   });
 }
 
+type EvidenceReference = {
+  id: string;
+  co_so_id: string;
+  storage_path: string | null;
+  duong_dan: string | null;
+};
+
+function safeExternalUrl(value: string | null) {
+  if (!value) return null;
+
+  try {
+    const url = new URL(value);
+    return url.protocol === "http:" || url.protocol === "https:"
+      ? url.toString()
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 async function createEvidenceSignedUrl(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
@@ -59,11 +79,30 @@ async function createEvidenceSignedUrl(
       supabase as unknown as RateLimitClient,
       "evidence_signed_url",
     );
-    const { data: evidence, error: evidenceError } = await supabase
-      .from("minh_chung")
-      .select("id, co_so_id, storage_path")
-      .eq("id", id)
-      .maybeSingle();
+
+    const isSystemAdminAccess = request.nextUrl.searchParams.get("scope") === "system-admin";
+    let evidence: EvidenceReference | null = null;
+    let evidenceError: { code?: string; message?: string } | null = null;
+
+    if (isSystemAdminAccess) {
+      const result = await supabase.rpc("fn_admin_mo_minh_chung", {
+        p_minh_chung_id: id,
+      });
+      evidenceError = result.error;
+      evidence = (Array.isArray(result.data) ? result.data[0] : result.data) as EvidenceReference | null;
+
+      if (evidenceError?.code === "42501") {
+        throw apiErrors.forbidden("Bạn không có quyền quản trị nội dung minh chứng.");
+      }
+    } else {
+      const result = await supabase
+        .from("minh_chung")
+        .select("id, co_so_id, storage_path, duong_dan")
+        .eq("id", id)
+        .maybeSingle();
+      evidenceError = result.error;
+      evidence = result.data as EvidenceReference | null;
+    }
 
     if (evidenceError || !evidence) {
       throw apiErrors.notFound(
@@ -72,7 +111,9 @@ async function createEvidenceSignedUrl(
     }
 
     if (!evidence.storage_path) {
-      throw apiErrors.badRequest("Minh chứng này không có tệp lưu trữ.");
+      const externalUrl = safeExternalUrl(evidence.duong_dan);
+      if (externalUrl) return NextResponse.json({ externalUrl });
+      throw apiErrors.badRequest("Minh chứng này không có tệp hoặc liên kết hợp lệ.");
     }
 
     const { data: signedUrlData, error: signedUrlError } = await supabase.storage

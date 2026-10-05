@@ -20,7 +20,7 @@ test.describe("trợ lý viết bằng AI", () => {
 
     await page.getByLabel("Nhà cung cấp AI").selectOption("gemini");
     await expect(page.getByLabel("API key Google Gemini")).toBeVisible();
-    await expect(page.getByLabel("Mô hình")).toHaveValue("gemini-3.8-flash");
+    await expect(page.getByLabel("Mô hình")).toHaveValue("gemini-3.5-flash");
 
     await page.getByLabel("Nhà cung cấp AI").selectOption("openai");
     await page.screenshot({ path: ".tmp/ai-settings.png", fullPage: true });

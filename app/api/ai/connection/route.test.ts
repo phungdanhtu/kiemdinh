@@ -25,7 +25,7 @@ function request(options: {
     headers,
     body: JSON.stringify({
       provider: options.provider ?? "gemini",
-      model: options.model ?? "gemini-3.8-flash",
+      model: options.model ?? "gemini-3.5-flash",
     }),
   });
 }
@@ -61,7 +61,8 @@ describe("API kiểm tra kết nối AI", () => {
 
   it("kiểm tra Gemini qua endpoint cố định mà không đưa key vào body", async () => {
     const providerFetch = vi.fn().mockResolvedValue(new Response(JSON.stringify({
-      candidates: [{ content: { parts: [{ text: "OK" }] } }],
+      name: "models/gemini-3.5-flash",
+      supportedGenerationMethods: ["generateContent"],
     }), { status: 200, headers: { "Content-Type": "application/json" } }));
     vi.stubGlobal("fetch", providerFetch);
 
@@ -71,14 +72,15 @@ describe("API kiểm tra kết nối AI", () => {
 
     expect(response.status).toBe(200);
     expect(url).toBe(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash",
     );
+    expect(init.method).toBe("GET");
     expect(headers.get("x-goog-api-key")).toBe("user-provider-secret");
-    expect(String(init.body)).not.toContain("user-provider-secret");
+    expect(init.body).toBeUndefined();
     expect(await response.json()).toEqual({
       ok: true,
       provider: "gemini",
-      model: "gemini-3.8-flash",
+      model: "gemini-3.5-flash",
     });
   });
 
@@ -90,5 +92,22 @@ describe("API kiểm tra kết nối AI", () => {
 
     expect(response.status).toBe(422);
     expect(body.code).toBe("UNPROCESSABLE_ENTITY");
+  });
+
+  it("trả thông báo đúng khi Gemini từ chối API key", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({
+      error: {
+        code: 400,
+        message: "API key not valid. Please pass a valid API key.",
+        status: "INVALID_ARGUMENT",
+        details: [{ reason: "API_KEY_INVALID" }],
+      },
+    }), { status: 400, headers: { "Content-Type": "application/json" } })));
+
+    const response = await POST(request());
+    const body = await response.json() as { error: string };
+
+    expect(response.status).toBe(401);
+    expect(body.error).toContain("API key Google Gemini không hợp lệ");
   });
 });

@@ -7,7 +7,7 @@
 - Thu hồi `TRUNCATE`, `TRIGGER`, `REFERENCES` khỏi `PUBLIC`, `anon`,
   `authenticated` trên mọi quan hệ hiện hữu và default privileges của role
   migration `postgres` trong schema `public`.
-- `middleware.ts` cấp UUID mới cho mọi request `/api/*`; API phản hồi cùng
+- Mỗi API route tự sinh UUID mới tại route boundary (đã bỏ `middleware.ts` theo R-023); API phản hồi cùng
   `x-request-id` để đối chiếu log.
 - `/api/health` kiểm tra Supabase Auth với timeout, trả trạng thái tổng hợp
   `200/503` và không tiết lộ cấu hình.

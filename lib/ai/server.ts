@@ -149,6 +149,7 @@ export function buildAiDraftContext(data: ReportData, request: AiDraftRequest) {
       .filter((criterion) => criterion.tieu_chuan_id === standard.id)
       .map((criterion) => {
         const assessment = data.assessments.find((item) => item.tieu_chi_id === criterion.id);
+        const evidence = evidenceForCriterion(data, criterion.id);
         return {
           ma: criterion.ma,
           ten: criterion.ten,
@@ -156,15 +157,24 @@ export function buildAiDraftContext(data: ReportData, request: AiDraftRequest) {
           muc_dat: assessment?.muc_dat ?? 0,
           mo_ta_muc_1: assessment?.mo_ta_muc_1 ?? "",
           mo_ta_muc_2: assessment?.mo_ta_muc_2 ?? "",
-          minh_chung: evidenceForCriterion(data, criterion.id),
+          minh_chung: evidence,
         };
       });
+    const criteriaWithEvidence = criteria.filter((criterion) => criterion.minh_chung.length > 0);
+    if (criteriaWithEvidence.length === 0) {
+      throw apiErrors.unprocessable(
+        "Tiêu chuẩn này chưa có minh chứng thật đã xác minh và còn hiệu lực để AI soạn bản nháp.",
+      );
+    }
 
     return {
       ...shared,
       loai_noi_dung: "nhan_xet_tieu_chuan_mau_1",
       tieu_chuan: { so_thu_tu: standard.so_thu_tu, ten: standard.ten },
-      tieu_chi: criteria,
+      tieu_chi_co_minh_chung: criteriaWithEvidence,
+      tieu_chi_chua_du_minh_chung: criteria
+        .filter((criterion) => criterion.minh_chung.length === 0)
+        .map((criterion) => ({ ma: criterion.ma, ten: criterion.ten })),
       ban_nhap_hien_tai: request.currentDraft,
     };
   }
@@ -216,6 +226,8 @@ export function buildAiInstructions(kind: AiDraftRequest["kind"]) {
     "Chỉ sử dụng dữ liệu JSON được cung cấp. Không suy đoán sự kiện, số liệu, người phụ trách, thời hạn hoặc minh chứng.",
     "Khi dữ liệu chưa đủ, ghi rõ [CẦN BỔ SUNG] tại đúng vị trí thay vì tự tạo thông tin.",
     "Nêu mã minh chứng khi dùng một minh chứng làm căn cứ. Không tuyên bố tiêu chí đạt nếu dữ liệu đầu vào không thể hiện điều đó.",
+    "Không tạo nội dung báo cáo cho tiêu chí chưa có minh chứng thật đã xác minh và còn hiệu lực. Chỉ được nêu mã tiêu chí đó như một cảnh báo thiếu minh chứng.",
+    "Không tự xác định, đề xuất hoặc thay đổi Mức 1/Mức 2. Mức trong dữ liệu, nếu có, là lựa chọn của con người và chỉ dùng làm ngữ cảnh.",
     "Viết tiếng Việt hành chính rõ ràng, câu ngắn, có thể kiểm chứng. Đây chỉ là bản nháp để con người rà soát.",
     `Chỉ trả về một đối tượng JSON, không kèm Markdown, với đúng các trường: ${outputFields.join(", ")}.`,
   ].join("\n");

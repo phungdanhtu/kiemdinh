@@ -1,5 +1,6 @@
 "use client";
 
+import { Eye, LoaderCircle } from "lucide-react";
 import { useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
 import { formatDate, formatDateTime, formatFileSize } from "@/components/admin/admin-format";
 import { Alert } from "@/components/ui/alert";
@@ -62,6 +63,7 @@ export function AdminEvidence() {
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
   const [evidenceLoading, setEvidenceLoading] = useState(false);
+  const [openingId, setOpeningId] = useState<string | null>(null);
   const [working, setWorking] = useState(false);
   const [message, setMessage] = useState("");
   const [messageTone, setMessageTone] = useState<"success" | "warning">("warning");
@@ -159,6 +161,42 @@ export function AdminEvidence() {
     setMessage("");
   }
 
+  async function openEvidence(row: EvidenceRow) {
+    if (!row.co_tep && !row.co_lien_ket) return;
+
+    setOpeningId(row.id);
+    setMessage("");
+
+    try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const accessToken = sessionData.session?.access_token;
+      if (!accessToken) throw new Error("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
+
+      const response = await fetch(`/api/minh-chung/${row.id}/signed-url?scope=system-admin`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${accessToken}` },
+      });
+      const payload = (await response.json()) as {
+        error?: string;
+        externalUrl?: string;
+        message?: string;
+        signedUrl?: string;
+      };
+      const targetUrl = payload.signedUrl ?? payload.externalUrl;
+
+      if (!response.ok || !targetUrl) {
+        throw new Error(payload.message ?? payload.error ?? "Không mở được nội dung minh chứng.");
+      }
+
+      window.open(targetUrl, "_blank", "noopener,noreferrer");
+    } catch (error) {
+      setMessageTone("warning");
+      setMessage(toUserMessage(error, "Không mở được nội dung minh chứng."));
+    } finally {
+      setOpeningId(null);
+    }
+  }
+
   async function updateTechnicalFlag() {
     if (!pendingRow) return;
 
@@ -193,7 +231,7 @@ export function AdminEvidence() {
       {message ? <Alert tone={messageTone}>{message}</Alert> : null}
 
       <p className="admin-privacy-note">
-        Mỗi kho minh chứng thuộc một cơ sở giáo dục. Quản trị hệ thống chỉ xem metadata vận hành; nội dung, đường dẫn lưu trữ, hash tệp và liên kết tải xuống vẫn thuộc phạm vi nghiệp vụ của nhà trường.
+        Quyền mở nội dung chỉ dành cho Quản trị hệ thống. Mỗi lượt truy cập được ghi nhật ký; liên kết tới tệp đính kèm tự hết hạn sau 10 phút.
       </p>
 
       {selectedSchool ? (
@@ -247,7 +285,14 @@ export function AdminEvidence() {
           {evidenceLoading ? (
             <LoadingState label="Đang tải kho minh chứng của trường…" />
           ) : (
-            <EvidenceTable rows={rows} total={total} onFlag={setPendingRow} schoolName={selectedSchool.co_so_ten} />
+            <EvidenceTable
+              openingId={openingId}
+              rows={rows}
+              schoolName={selectedSchool.co_so_ten}
+              total={total}
+              onFlag={setPendingRow}
+              onOpen={(row) => void openEvidence(row)}
+            />
           )}
 
           <Pagination disabled={evidenceLoading} page={page} total={total} onPageChange={setPage} />
@@ -306,11 +351,15 @@ export function AdminEvidence() {
 
 function EvidenceTable({
   onFlag,
+  onOpen,
+  openingId,
   rows,
   schoolName,
   total,
 }: {
   onFlag: (row: EvidenceRow) => void;
+  onOpen: (row: EvidenceRow) => void;
+  openingId: string | null;
   rows: EvidenceRow[];
   schoolName: string;
   total: number;
@@ -319,7 +368,7 @@ function EvidenceTable({
     <section className="admin-table-shell">
       <div className="admin-table-header">
         <div>
-          <h2>Metadata trong kho</h2>
+          <h2>Minh chứng trong kho</h2>
           <p>Chỉ hiển thị minh chứng của {schoolName}</p>
         </div>
         <StatusBadge>{total.toLocaleString("vi-VN")} minh chứng</StatusBadge>
@@ -328,7 +377,7 @@ function EvidenceTable({
       {rows.length === 0 ? (
         <div className="p-5">
           <EmptyState
-            title="Chưa có metadata phù hợp"
+            title="Chưa có minh chứng phù hợp"
             description="Kho của trường này chưa có minh chứng hoặc không có kết quả phù hợp với bộ lọc."
           />
         </div>
@@ -369,14 +418,30 @@ function EvidenceTable({
                     <p className="admin-cell-meta">Tải lên bởi {row.nguoi_tai_len_ten || "Chưa xác định"}</p>
                   </td>
                   <td><TechnicalState row={row} /></td>
-                  <td>
-                    <button
-                      className="button-secondary min-h-9 px-4 py-2 text-xs"
-                      type="button"
-                      onClick={() => onFlag(row)}
-                    >
-                      {row.can_kiem_tra_ky_thuat ? "Bỏ đánh dấu" : "Cần kiểm tra"}
-                    </button>
+                  <td className="admin-evidence-actions-cell">
+                    <div className="admin-evidence-row-actions">
+                      <button
+                        aria-label={`Mở nội dung ${row.ma}`}
+                        className="admin-evidence-open-button button-secondary"
+                        disabled={(!row.co_tep && !row.co_lien_ket) || openingId === row.id}
+                        title={row.co_tep ? "Xem tệp đính kèm" : row.co_lien_ket ? "Mở liên kết" : "Không có nội dung"}
+                        type="button"
+                        onClick={() => onOpen(row)}
+                      >
+                        {openingId === row.id ? (
+                          <LoaderCircle aria-hidden="true" className="animate-spin" size={17} strokeWidth={2} />
+                        ) : (
+                          <Eye aria-hidden="true" size={17} strokeWidth={2} />
+                        )}
+                      </button>
+                      <button
+                        className="admin-row-action-button button-secondary min-h-9 px-4 py-2 text-xs"
+                        type="button"
+                        onClick={() => onFlag(row)}
+                      >
+                        {row.can_kiem_tra_ky_thuat ? "Bỏ đánh dấu" : "Cần kiểm tra"}
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}

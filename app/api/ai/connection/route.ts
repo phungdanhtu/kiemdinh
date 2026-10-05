@@ -3,7 +3,7 @@ import { apiErrorResponse, apiErrors, ApiError } from "@/lib/api/errors";
 import { enforceRateLimit, type RateLimitClient } from "@/lib/api/rate-limit";
 import {
   buildProviderConnectionRequest,
-  extractProviderOutputText,
+  isProviderConnectionResponseValid,
   providerApiError,
 } from "@/lib/ai/provider-server";
 import { parseAiConnectionRequest } from "@/lib/ai/server";
@@ -74,7 +74,8 @@ export async function POST(request: NextRequest) {
     }
 
     if (!providerResponse.ok) {
-      throw providerApiError(body.provider, providerResponse.status);
+      const providerErrorBody = await providerResponse.json().catch(() => undefined) as unknown;
+      throw providerApiError(body.provider, providerResponse.status, providerErrorBody);
     }
 
     let providerBody: unknown;
@@ -84,7 +85,7 @@ export async function POST(request: NextRequest) {
       throw apiErrors.internal("Dịch vụ AI trả về phản hồi không hợp lệ.");
     }
 
-    if (!extractProviderOutputText(body.provider, providerBody).trim()) {
+    if (!isProviderConnectionResponseValid(body.provider, providerBody)) {
       throw apiErrors.internal("Dịch vụ AI không trả về nội dung kiểm tra.");
     }
 

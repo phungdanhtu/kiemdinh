@@ -134,7 +134,7 @@ export function EvidenceHealth() {
         <Metric label="Hết hiệu lực" value={expired.length} />
         <Metric label="Dữ liệu trùng lặp" value={duplicateGroups.length} />
         <Metric label="Mồ côi" value={orphans.length} />
-        <Metric label="Tiêu chí rỗng" value={emptyCriteria.length} />
+        <Metric label="Nguy cơ không đạt" value={emptyCriteria.length} />
       </section>
 
       <StorageOrphanMaintenance />
@@ -162,15 +162,18 @@ export function EvidenceHealth() {
         <EvidenceList items={orphans} empty="Không có minh chứng mồ côi." />
       </HealthPanel>
 
-      <HealthPanel title="Tiêu chí chưa có minh chứng">
+      <HealthPanel title="Cảnh báo sớm: tiêu chí có nguy cơ không đạt">
         {emptyCriteria.length === 0 ? (
-          <p className="text-sm text-[var(--color-graphite)]/70">Tất cả tiêu chí đã có minh chứng.</p>
+          <p className="text-sm text-[var(--color-graphite)]/70">Chưa phát hiện tiêu chí trống minh chứng.</p>
         ) : (
           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {emptyCriteria.map((criterion) => (
               <div className="surface-card p-3 text-sm" key={criterion.id}>
                 <strong className="text-[var(--color-ink-navy)]">{criterion.ma}</strong>{" "}
                 <span className="text-[var(--color-graphite)]/70">{criterion.ten}</span>
+                <p className="mt-2 text-xs leading-5 text-[var(--color-warning)]">
+                  Chưa có minh chứng được gắn. Đây là cảnh báo dữ liệu, không phải kết luận mức đạt.
+                </p>
               </div>
             ))}
           </div>

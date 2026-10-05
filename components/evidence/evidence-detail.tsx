@@ -15,6 +15,7 @@ import {
 } from "@/lib/evidence";
 import { Alert } from "@/components/ui/alert";
 import { LoadingState } from "@/components/ui/loading-state";
+import { EvidenceAiReview } from "@/components/evidence/evidence-ai-review";
 
 export function EvidenceDetail({ evidenceId }: { evidenceId: string }) {
   const router = useRouter();
@@ -130,7 +131,7 @@ export function EvidenceDetail({ evidenceId }: { evidenceId: string }) {
             aria-label="Tạo liên kết tạm thời và mở tệp minh chứng trong tab mới"
             onClick={openFile}
           >
-            Xem tệp 10 phút
+            Xem tệp đính kèm
           </button>
         ) : null}
         {evidence.duong_dan ? (
@@ -195,6 +196,8 @@ export function EvidenceDetail({ evidenceId }: { evidenceId: string }) {
           )}
         </div>
       </section>
+
+      {evidence.storage_path ? <EvidenceAiReview evidenceId={evidence.id} /> : null}
     </div>
   );
 }

@@ -3,6 +3,7 @@ import type {
   AiConnectionResponse,
   AiDraftRequest,
   AiDraftResponse,
+  AiEvidenceReviewResponse,
 } from "@/lib/ai/types";
 import {
   activeAiProviderConfig,
@@ -73,4 +74,39 @@ export async function requestAiConnectionTest(
   }
 
   return body as AiConnectionResponse;
+}
+
+export async function requestAiEvidenceReview(
+  accessToken: string,
+  evidenceId: string,
+): Promise<AiEvidenceReviewResponse> {
+  const config = activeAiProviderConfig(loadAiSessionConfig());
+  if (!config.apiKey) {
+    throw new Error("Hãy nhập API key trước khi dùng trợ lý AI.");
+  }
+  if (config.provider !== "gemini") {
+    throw new Error("Rà soát nội dung tệp hiện hỗ trợ Google Gemini. Hãy chọn Gemini trong Cài đặt.");
+  }
+
+  const response = await fetch("/api/ai/evidence-review", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      "Content-Type": "application/json",
+      "X-User-AI-Key": config.apiKey,
+    },
+    body: JSON.stringify({
+      evidenceId,
+      provider: config.provider,
+      model: config.model,
+    }),
+  });
+  const body = await response.json().catch(() => ({})) as AiEvidenceReviewResponse | ErrorBody;
+  if (!response.ok) {
+    const message = "error" in body && typeof body.error === "string"
+      ? body.error
+      : "Không rà soát được minh chứng bằng AI. Vui lòng thử lại.";
+    throw new Error(message);
+  }
+  return body as AiEvidenceReviewResponse;
 }

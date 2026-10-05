@@ -2,14 +2,17 @@ import { describe, expect, it } from "vitest";
 import {
   buildProviderConnectionRequest,
   buildProviderDraftRequest,
+  buildGeminiEvidenceReviewRequest,
   extractProviderOutputText,
+  isProviderConnectionResponseValid,
+  providerApiError,
 } from "./provider-server";
 import type { AiDraftRequest, AiProvider } from "./types";
 
 const apiKey = "provider-secret-key";
 const models: Record<AiProvider, string> = {
   openai: "gpt-5.4-mini",
-  gemini: "gemini-3.8-flash",
+  gemini: "gemini-3.5-flash",
   claude: "claude-sonnet-5",
   deepseek: "deepseek-flash",
   qwen: "qwen3.8-flash",
@@ -29,7 +32,7 @@ function draftRequest(provider: AiProvider): AiDraftRequest {
 describe("AI provider adapters", () => {
   it.each([
     ["openai", "https://api.openai.com/v1/responses", "authorization"],
-    ["gemini", "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent", "x-goog-api-key"],
+    ["gemini", "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent", "x-goog-api-key"],
     ["claude", "https://api.anthropic.com/v1/messages", "x-api-key"],
     ["deepseek", "https://api.deepseek.com/responses", "authorization"],
     ["qwen", "https://dashscope-intl.aliyuncs.com/compatible-mode/v1/responses", "authorization"],
@@ -69,7 +72,14 @@ describe("AI provider adapters", () => {
   it("dùng JSON schema theo định dạng gốc của từng nhà cung cấp", () => {
     const gemini = JSON.parse(String(
       buildProviderDraftRequest(draftRequest("gemini"), {}, apiKey).init.body,
-    )) as { generationConfig: { responseJsonSchema: unknown; responseMimeType: string } };
+    )) as {
+      generationConfig: {
+        maxOutputTokens: number;
+        responseJsonSchema: unknown;
+        responseMimeType: string;
+        thinkingConfig: { thinkingLevel: string };
+      };
+    };
     const claude = JSON.parse(String(
       buildProviderDraftRequest(draftRequest("claude"), {}, apiKey).init.body,
     )) as { output_config: { format: { type: string; schema: unknown } } };
@@ -79,10 +89,30 @@ describe("AI provider adapters", () => {
 
     expect(gemini.generationConfig.responseMimeType).toBe("application/json");
     expect(gemini.generationConfig.responseJsonSchema).toBeTruthy();
+    expect(gemini.generationConfig.maxOutputTokens).toBe(4_096);
+    expect(gemini.generationConfig.thinkingConfig.thinkingLevel).toBe("low");
     expect(claude.output_config.format.type).toBe("json_schema");
     expect(claude.output_config.format.schema).toBeTruthy();
     expect(deepseek.text.format.type).toBe("json_schema");
     expect(deepseek.text.format.schema).toBeTruthy();
+  });
+
+  it("gửi tệp minh chứng cho Gemini mà không ghi API key vào body", () => {
+    const request = buildGeminiEvidenceReviewRequest(
+      "gemini-3.5-flash",
+      {
+        minh_chung: { id: "e1", ma: "MC.01", ten: "Kế hoạch", ngay_ban_hanh: null, ngay_het_gia_tri: null, ghi_chu: null },
+        tieu_chi: [],
+        ghi_chu_noi_dung: "Tệp PDF",
+      },
+      { inlineData: { mimeType: "application/pdf", data: "UERG" } },
+      apiKey,
+    );
+    const body = String(request.init.body);
+    expect(request.url).toContain("gemini-3.5-flash:generateContent");
+    expect(body).toContain("inlineData");
+    expect(body).toContain("Không tự xác định");
+    expect(body).not.toContain(apiKey);
   });
 
   it.each([
@@ -98,8 +128,39 @@ describe("AI provider adapters", () => {
   it.each(Object.keys(models) as AiProvider[])("tạo yêu cầu kiểm tra kết nối %s", (provider) => {
     const request = buildProviderConnectionRequest({ provider, model: models[provider] }, apiKey);
 
-    expect(request.init.method).toBe("POST");
+    expect(request.init.method).toBe(provider === "gemini" ? "GET" : "POST");
     expect(`${request.url} ${String(request.init.body)}`).toContain(models[provider]);
     expect(String(request.init.body)).not.toContain(apiKey);
+  });
+
+  it("validates a Gemini connection from model metadata", () => {
+    expect(isProviderConnectionResponseValid("gemini", {
+      name: "models/gemini-3.5-flash",
+      supportedGenerationMethods: ["generateContent"],
+    })).toBe(true);
+    expect(isProviderConnectionResponseValid("gemini", {})).toBe(false);
+  });
+
+  it("reports an invalid Gemini API key instead of blaming the model", () => {
+    const error = providerApiError("gemini", 400, {
+      error: {
+        code: 400,
+        message: "API key not valid. Please pass a valid API key.",
+        status: "INVALID_ARGUMENT",
+        details: [{ reason: "API_KEY_INVALID" }],
+      },
+    });
+
+    expect(error.status).toBe(401);
+    expect(error.message).toContain("API key Google Gemini không hợp lệ");
+  });
+
+  it("explains when Google has blocked a leaked Gemini API key", () => {
+    const error = providerApiError("gemini", 400, {
+      error: { message: "Your API key was reported as leaked. Please use another API key." },
+    });
+
+    expect(error.status).toBe(401);
+    expect(error.message).toContain("đã bị Google chặn");
   });
 });

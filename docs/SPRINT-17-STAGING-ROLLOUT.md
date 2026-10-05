@@ -25,7 +25,7 @@
 
 - Script deploy nạp `.env.staging.local` xuyên suốt tiến trình build; bundle có
   Supabase staging và không có project ref Supabase production.
-- Next.js 16 dùng `middleware.ts` để OpenNext đóng gói Edge Middleware. Đây là
+- (LỖI THỜI: R-023 đã bỏ `middleware.ts`/`proxy.ts`, request ID sinh ở route.) Trước đó Next.js 16 dùng `middleware.ts` để OpenNext đóng gói Edge Middleware. Đây là
   ngoại lệ tương thích có cảnh báo deprecation; chưa đổi lại `proxy.ts` cho đến
   khi adapter Cloudflare hỗ trợ Node.js Proxy.
 - OpenNext build và upload 62 assets thành công.

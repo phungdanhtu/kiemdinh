@@ -52,7 +52,7 @@ describe("cấu hình AI trong phiên", () => {
 
     expect(config.provider).toBe("openai");
     expect(config.providers.openai.model).toBe("gpt-5.4-mini");
-    expect(config.providers.gemini.model).toBe("gemini-3.8-flash");
+    expect(config.providers.gemini.model).toBe("gemini-3.5-flash");
     expect(config.providers.claude.apiKey).toBe("");
   });
 

@@ -32,7 +32,14 @@ const reportData = {
     muc_2: "Rà soát và cải tiến kế hoạch.",
   }],
   assessments: [],
-  evidence: [],
+  evidence: [{
+    id: "e1",
+    ma: "MC.1.1.01",
+    ten: "Kế hoạch năm học",
+    ngay_ban_hanh: "2026-09-01",
+    ngay_het_gia_tri: null,
+    tieuChiIds: [criterionId],
+  }],
   plans: [],
 };
 

@@ -23,8 +23,14 @@ export const AI_PROVIDER_CATALOG: AiProviderDefinition[] = [
     label: "Google Gemini",
     keyLabel: "API key Google Gemini",
     description: "Dùng Gemini API trực tiếp của Google.",
-    defaultModel: "gemini-3.8-flash",
-    models: ["gemini-3.8-flash", "gemini-3.7-flash", "gemini-2.5-pro"],
+    defaultModel: "gemini-3.5-flash",
+    models: [
+      "gemini-3.5-flash",
+      "gemini-3.8-flash",
+      "gemini-3.7-flash",
+      "gemini-2.5-flash",
+      "gemini-2.5-pro",
+    ],
   },
   {
     id: "claude",

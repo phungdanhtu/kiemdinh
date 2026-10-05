@@ -82,7 +82,10 @@ export async function POST(request: NextRequest) {
       clearTimeout(timeout);
     }
 
-    if (!providerResponse.ok) throw providerApiError(body.provider, providerResponse.status);
+    if (!providerResponse.ok) {
+      const providerErrorBody = await providerResponse.json().catch(() => undefined) as unknown;
+      throw providerApiError(body.provider, providerResponse.status, providerErrorBody);
+    }
 
     const providerBody = await providerResponse.json() as unknown;
     const outputText = extractProviderOutputText(body.provider, providerBody);

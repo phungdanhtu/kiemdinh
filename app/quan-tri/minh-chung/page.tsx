@@ -6,7 +6,7 @@ export default function AdminEvidencePage() {
     <>
       <AdminPageHeader
         title="Quản trị minh chứng"
-        description="Mở kho của từng cơ sở để theo dõi metadata, hiệu lực và sự cố tham chiếu mà không truy cập nội dung nghiệp vụ của nhà trường."
+        description="Mở kho của từng cơ sở để theo dõi minh chứng, hiệu lực, trạng thái xác minh và nội dung đính kèm."
       />
       <AdminEvidence />
     </>

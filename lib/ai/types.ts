@@ -39,6 +39,44 @@ export type AiConnectionResponse = AiConnectionRequest & {
   ok: true;
 };
 
+export type EvidenceCitation = {
+  vi_tri: string;
+  trich_dan: string;
+};
+
+export type EvidenceCriterionReview = {
+  tieu_chi_id: string;
+  ma: string;
+  ten: string;
+  muc_do_phu_hop: "phu_hop" | "mot_phan" | "chua_du_can_cu";
+  nhan_xet: string;
+  phan_con_thieu: string[];
+  trich_dan: EvidenceCitation[];
+};
+
+export type EvidenceCriterionSuggestion = {
+  tieu_chi_id: string;
+  ma: string;
+  ten: string;
+  ly_do: string;
+  trich_dan: EvidenceCitation[];
+};
+
+export type AiEvidenceReviewRequest = {
+  evidenceId: string;
+  provider: AiProvider;
+  model: string;
+};
+
+export type AiEvidenceReviewResponse = {
+  evidenceId: string;
+  tom_tat: string;
+  tieu_chi_dang_gan: EvidenceCriterionReview[];
+  tieu_chi_goi_y: EvidenceCriterionSuggestion[];
+  canh_bao: string[];
+  chi_la_goi_y: true;
+};
+
 export type AiDraftResponse =
   | { kind: "report_standard"; draft: ReportStandardDraft }
   | { kind: "improvement_task"; draft: ImprovementTaskDraft };

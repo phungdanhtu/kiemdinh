@@ -8,7 +8,9 @@ vi.mock("@supabase/supabase-js", () => ({ createClient: vi.fn() }));
 const evidenceId = "8f6f40d1-e3fe-4eb0-a576-801367e1d9b1";
 
 function mockSupabase(options: {
-  evidence?: { id: string; co_so_id: string; storage_path: string | null } | null;
+  adminEvidence?: { id: string; co_so_id: string; storage_path: string | null; duong_dan: string | null } | null;
+  adminEvidenceError?: { code?: string; message: string } | null;
+  evidence?: { id: string; co_so_id: string; storage_path: string | null; duong_dan?: string | null } | null;
   evidenceError?: { message: string } | null;
   signedUrl?: string | null;
   signedUrlError?: { message: string } | null;
@@ -44,6 +46,17 @@ function mockSupabase(options: {
       };
     }
 
+    if (name === "fn_admin_mo_minh_chung") {
+      return {
+        data: options.adminEvidence === undefined
+          ? [{ id: evidenceId, co_so_id: "school-2", storage_path: "school-2/year-1/file.pdf", duong_dan: null }]
+          : options.adminEvidence
+            ? [options.adminEvidence]
+            : [],
+        error: options.adminEvidenceError ?? null,
+      };
+    }
+
     return { data: null, error: null };
   });
   const client = {
@@ -61,8 +74,9 @@ function mockSupabase(options: {
   return { createSignedUrl, rpc };
 }
 
-function callRoute(withAuth = true, id = evidenceId) {
-  const request = new NextRequest(`http://localhost/api/minh-chung/${id}/signed-url`, {
+function callRoute(withAuth = true, id = evidenceId, systemAdminAccess = false) {
+  const scope = systemAdminAccess ? "?scope=system-admin" : "";
+  const request = new NextRequest(`http://localhost/api/minh-chung/${id}/signed-url${scope}`, {
     method: "POST",
     headers: withAuth ? { authorization: "Bearer token" } : undefined,
   });
@@ -115,6 +129,43 @@ describe("API signed URL minh chứng", () => {
       p_hanh_dong: "evidence_signed_url",
     });
     expect(await response.json()).toEqual({ signedUrl: "https://storage.test/signed" });
+  });
+
+  it("cho Quản trị hệ thống mở tệp của trường qua RPC có ghi nhật ký", async () => {
+    const { createSignedUrl, rpc } = mockSupabase();
+    const response = await callRoute(true, evidenceId, true);
+
+    expect(response.status).toBe(200);
+    expect(rpc).toHaveBeenCalledWith("fn_admin_mo_minh_chung", {
+      p_minh_chung_id: evidenceId,
+    });
+    expect(createSignedUrl).toHaveBeenCalledWith("school-2/year-1/file.pdf", 600);
+  });
+
+  it("cho Quản trị hệ thống mở liên kết điện tử hợp lệ", async () => {
+    mockSupabase({
+      adminEvidence: {
+        id: evidenceId,
+        co_so_id: "school-2",
+        storage_path: null,
+        duong_dan: "https://example.test/evidence",
+      },
+    });
+    const response = await callRoute(true, evidenceId, true);
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ externalUrl: "https://example.test/evidence" });
+  });
+
+  it("từ chối phạm vi quản trị khi người dùng không có vai trò hệ thống", async () => {
+    mockSupabase({
+      adminEvidence: null,
+      adminEvidenceError: { code: "42501", message: "forbidden" },
+    });
+    const response = await callRoute(true, evidenceId, true);
+
+    expect(response.status).toBe(403);
+    expect(await response.json()).toMatchObject({ code: "FORBIDDEN" });
   });
 
   it("trả 429 và không tạo signed URL khi vượt giới hạn", async () => {

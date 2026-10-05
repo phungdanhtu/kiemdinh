@@ -117,6 +117,19 @@ describe("AI drafting server helpers", () => {
     expect(JSON.stringify(context)).toContain("Nhà trường đã ban hành kế hoạch.");
   });
 
+  it("không soạn nội dung báo cáo khi tiêu chuẩn chưa có minh chứng thật", () => {
+    const request = parseAiDraftRequest({
+      kind: "report_standard",
+      provider: "openai",
+      namHocId: yearId,
+      capHoc: "mam_non",
+      model: "gpt-5-mini",
+      standardId,
+    });
+    expect(() => buildAiDraftContext({ ...reportData, evidence: [] }, request))
+      .toThrow("chưa có minh chứng thật");
+  });
+
   it("buộc mô hình không suy đoán và không lưu phản hồi tại nhà cung cấp", () => {
     const request = parseAiDraftRequest({
       kind: "improvement_task",
@@ -131,6 +144,7 @@ describe("AI drafting server helpers", () => {
     expect(payload.store).toBe(false);
     expect(payload.instructions).toContain("[CẦN BỔ SUNG]");
     expect(payload.instructions).toContain("Không suy đoán");
+    expect(payload.instructions).toContain("Không tự xác định");
   });
 
   it("đọc output_text và kiểm tra đủ trường có cấu trúc", () => {

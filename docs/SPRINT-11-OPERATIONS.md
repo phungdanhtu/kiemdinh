@@ -51,7 +51,7 @@ Khi có lỗi nghiêm trọng:
 
 ## 4. Observability
 
-`wrangler.jsonc` bật Workers Logs cho staging và production. Staging thu thập 100% request để kiểm thử; production lấy mẫu 20%.
+`wrangler.jsonc` bật Workers Logs cho staging và production. Staging thu thập 100% request để kiểm thử; production hiện cũng thu thập 100% (`head_sampling_rate: 1` trong wrangler.jsonc, giai đoạn thí điểm); đối chiếu lại khi giảm mẫu.
 
 Log ứng dụng chỉ ghi event, loại lỗi, route, status và mã đối tượng kỹ thuật. Không ghi error message, stack, header, JWT, secret, mật khẩu hoặc nội dung hồ sơ nhạy cảm.
 
