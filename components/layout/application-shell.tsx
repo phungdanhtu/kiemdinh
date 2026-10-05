@@ -92,7 +92,19 @@ export function ApplicationShell({
       if (error) {
         setRoleMessage(toUserMessage(error, "Không tải được vai trò. Vui lòng tải lại trang."));
       } else {
-        setRoles((data ?? []) as RoleLabel[]);
+        const loadedRoles = (data ?? []) as RoleLabel[];
+
+        if (loadedRoles.length === 0) {
+          const { data: supervisorData } = await client.rpc("fn_giam_sat_hien_tai");
+          if (!activeRequest) return;
+
+          if ((Array.isArray(supervisorData) ? supervisorData[0] : supervisorData)?.vai_tro) {
+            router.replace("/giam-sat");
+            return;
+          }
+        }
+
+        setRoles(loadedRoles);
       }
       setRolesLoading(false);
     }

@@ -183,6 +183,16 @@ export function LoginForm() {
       }
     }
 
+    if (roleCodes.length === 0) {
+      const { data: supervisorData } = await supabase.rpc("fn_giam_sat_hien_tai");
+      const supervisor = Array.isArray(supervisorData) ? supervisorData[0] : supervisorData;
+
+      if (supervisor?.vai_tro) {
+        router.replace("/giam-sat");
+        return;
+      }
+    }
+
     router.replace(firstRouteForRoles(roleCodes));
   }
 

@@ -22,7 +22,7 @@ type PendingCounts = {
   reports: number;
 };
 
-const managerRoles = new Set(["PRINCIPAL", "SELF_ASSESSMENT_CHAIR", "SECRETARY"]);
+const managerRoles = new Set(["PRINCIPAL", "SELF_ASSESSMENT_CHAIR", "SELF_ASSESSMENT_VICE_CHAIR", "SECRETARY"]);
 
 export function DashboardWorkspace() {
   const { activeYear, loading, message, profile, school, setMessage, supabase } = useAppContext();
@@ -37,7 +37,7 @@ export function DashboardWorkspace() {
   );
   const isManager = roles.some((role) => managerRoles.has(role.ma));
   const canApproveReports = roles.some((role) =>
-    ["PRINCIPAL", "SELF_ASSESSMENT_CHAIR"].includes(role.ma),
+    ["PRINCIPAL", "SELF_ASSESSMENT_CHAIR", "SELF_ASSESSMENT_VICE_CHAIR"].includes(role.ma),
   );
   const result = xacDinhMucToanTruongTuKetQua(
     capHocList.map((capHoc) => ({ capHoc, ketQuaTieuChi: resultsByCapHoc.get(capHoc) ?? [] })),

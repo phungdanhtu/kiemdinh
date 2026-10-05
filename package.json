@@ -32,6 +32,7 @@
     "deploy:production": "node scripts/run-with-node22.mjs node scripts/run-with-deployment-env.mjs production npm run deploy:production:cloudflare",
     "deploy:production:cloudflare": "npm run check:production-env && npm run clean:cloudflare && opennextjs-cloudflare build --env=production && opennextjs-cloudflare deploy --env=production -- --keep-vars",
     "rollback:production": "node scripts/run-with-node22.mjs wrangler rollback --env production",
+    "backup:data": "node scripts/backup-database.mjs",
     "check:pilot": "node scripts/check-pilot-readiness.mjs",
     "verify:mau1": "node scripts/verify-mau1.mjs",
     "provision:e2e:staging": "node scripts/provision-staging-e2e.mjs",

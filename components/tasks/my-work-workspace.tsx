@@ -82,13 +82,13 @@ export function MyWorkWorkspace() {
   const isManager = useMemo(
     () =>
       roles.some((role) =>
-        ["PRINCIPAL", "SELF_ASSESSMENT_CHAIR", "SECRETARY"].includes(role.ma),
+        ["PRINCIPAL", "SELF_ASSESSMENT_CHAIR", "SELF_ASSESSMENT_VICE_CHAIR", "SECRETARY"].includes(role.ma),
       ),
     [roles],
   );
   const canEditAssessment = isManager || roles.some((role) => role.ma === "MEMBER");
   const canApproveReports = roles.some((role) =>
-    ["PRINCIPAL", "SELF_ASSESSMENT_CHAIR"].includes(role.ma),
+    ["PRINCIPAL", "SELF_ASSESSMENT_CHAIR", "SELF_ASSESSMENT_VICE_CHAIR"].includes(role.ma),
   );
 
   const loadWork = useCallback(async () => {

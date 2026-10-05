@@ -95,20 +95,24 @@ type ManagedInvitation = {
 
 const assignableRoleCodes = [
   "SELF_ASSESSMENT_CHAIR",
+  "SELF_ASSESSMENT_VICE_CHAIR",
   "SECRETARY",
   "MEMBER",
   "TEACHER",
   "VIEWER",
 ];
 
+const leadershipRoleCodes = ["SELF_ASSESSMENT_CHAIR", "SELF_ASSESSMENT_VICE_CHAIR"];
+
 const rolePriority: Record<string, number> = {
   SYSTEM_ADMIN: 0,
   PRINCIPAL: 1,
   SELF_ASSESSMENT_CHAIR: 2,
-  SECRETARY: 3,
-  MEMBER: 4,
-  TEACHER: 5,
-  VIEWER: 6,
+  SELF_ASSESSMENT_VICE_CHAIR: 3,
+  SECRETARY: 4,
+  MEMBER: 5,
+  TEACHER: 6,
+  VIEWER: 7,
 };
 
 function highestRolePriority(roles: Role[]) {
@@ -225,6 +229,7 @@ export function SchoolYearSetup() {
       { data: canManage, error: canManageError },
       { data: canManageAssignment, error: canManageAssignmentError },
       { data: managedInvitationData, error: managedInvitationError },
+      { data: currentRoleData, error: currentRoleError },
     ] = await Promise.all([
       supabase
         .from("co_so_giao_duc")
@@ -258,6 +263,7 @@ export function SchoolYearSetup() {
         p_co_so_id: profileData.co_so_id,
       }),
       supabase.rpc("fn_danh_sach_loi_moi_cua_co_so"),
+      supabase.rpc("fn_user_role_labels"),
     ]);
 
     const loadError =
@@ -268,7 +274,8 @@ export function SchoolYearSetup() {
       roleError ??
       canManageError ??
       canManageAssignmentError ??
-      managedInvitationError;
+      managedInvitationError ??
+      currentRoleError;
 
     if (loadError) {
       setMessage(
@@ -287,7 +294,15 @@ export function SchoolYearSetup() {
     setUsers(loadedUsers);
     setAssignmentUsers((assignmentUserData ?? []) as ManagedUser[]);
     setUserCount(Number(loadedUsers[0]?.total_count ?? 0));
-    setRoles((roleData ?? []) as Role[]);
+    // Chỉ Hiệu trưởng được gán vai trò Chủ tịch/Phó Chủ tịch; Chủ tịch và Phó Chủ tịch chỉ gán vai trò thành viên.
+    const canAssignLeadership = ((currentRoleData ?? []) as Array<{ ma: string }>).some(
+      (role) => role.ma === "PRINCIPAL",
+    );
+    setRoles(
+      ((roleData ?? []) as Role[]).filter(
+        (role) => canAssignLeadership || !leadershipRoleCodes.includes(role.ma),
+      ),
+    );
     setCanManageUsers(Boolean(canManage));
     setCanManageAssignments(Boolean(canManageAssignment));
     setManagedInvitations((managedInvitationData ?? []) as ManagedInvitation[]);
@@ -955,17 +970,18 @@ function UserRoleRow(props: {
   userRoles: Role[];
   onSave: (roleCodes: string[]) => Promise<void>;
 }) {
+  const editableRoleCodes = props.roles.map((role) => role.ma);
   const [selectedRoleCodes, setSelectedRoleCodes] = useState<string[]>(
     props.userRoles
       .map((role) => role.ma)
-      .filter((roleCode) => assignableRoleCodes.includes(roleCode)),
+      .filter((roleCode) => editableRoleCodes.includes(roleCode)),
   );
   const [rolePickerOpen, setRolePickerOpen] = useState(false);
 
   const originalRoleCodes = props.userRoles
     .map((role) => role.ma)
-    .filter((roleCode) => assignableRoleCodes.includes(roleCode));
-  const fixedRoles = props.userRoles.filter((role) => !assignableRoleCodes.includes(role.ma));
+    .filter((roleCode) => editableRoleCodes.includes(roleCode));
+  const fixedRoles = props.userRoles.filter((role) => !editableRoleCodes.includes(role.ma));
   const orderedRoles = [...props.roles].sort(
     (left, right) => (rolePriority[left.ma] ?? 99) - (rolePriority[right.ma] ?? 99),
   );

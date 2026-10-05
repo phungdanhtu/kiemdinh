@@ -193,3 +193,15 @@ Tài liệu này tóm tắt các quyết định kiến trúc quan trọng qua S
   được cấu hình riêng theo playbook `docs/SPRINT-17-OPERATIONS.md`.
 - Tách biến môi trường staging khỏi production trong toàn bộ tiến trình build;
   triển khai thành công Worker `kiemdinh-app-staging` và xác minh health/log.
+
+## Phân cấp giám sát toàn quốc (migration 078–080)
+
+- Vai trò hết hạn không còn được `fn_has_role` và `fn_user_role_labels` chấp nhận.
+- Thêm vai trò Phó Chủ tịch Hội đồng (quyền như Chủ tịch). Chủ tịch/Phó Chủ tịch quản lý thành viên nhưng chỉ gán được vai trò thành viên.
+- Tài khoản giám sát cấp Sở (theo tỉnh) và cấp xã/phường/đặc khu (một xã): chỉ xem báo cáo, tự đánh giá và minh chứng của các trường trong phạm vi; mọi lượt mở được ghi nhật ký. Quản trị hệ thống cấp và thu hồi.
+- Sở tạo trường trong tỉnh và mời Hiệu trưởng đầu tiên qua lời mời. Trường vẫn tự đăng ký.
+- Danh mục xã/phường/đặc khu gắn với trường, tự đồng bộ từ cột `phuong_xa`.
+- Gói lưu trữ năm học sinh theo luồng, chỉ tải về máy của đơn vị, kèm `MANIFEST.json` SHA-256 và nhật ký xuất.
+- Script sao lưu dữ liệu hằng tuần (chưa đặt lịch, chờ chốt nơi lưu và khóa).
+- CI chạy khi push vào `master`.
+

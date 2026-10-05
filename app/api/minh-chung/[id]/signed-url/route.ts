@@ -80,11 +80,23 @@ async function createEvidenceSignedUrl(
       "evidence_signed_url",
     );
 
-    const isSystemAdminAccess = request.nextUrl.searchParams.get("scope") === "system-admin";
+    const accessScope = request.nextUrl.searchParams.get("scope");
+    const isSystemAdminAccess = accessScope === "system-admin";
+    const isSupervisionAccess = accessScope === "giam-sat";
     let evidence: EvidenceReference | null = null;
     let evidenceError: { code?: string; message?: string } | null = null;
 
-    if (isSystemAdminAccess) {
+    if (isSupervisionAccess) {
+      const result = await supabase.rpc("fn_giam_sat_mo_minh_chung", {
+        p_minh_chung_id: id,
+      });
+      evidenceError = result.error;
+      evidence = (Array.isArray(result.data) ? result.data[0] : result.data) as EvidenceReference | null;
+
+      if (evidenceError?.code === "42501") {
+        throw apiErrors.forbidden("Bạn không có quyền xem minh chứng của đơn vị này.");
+      }
+    } else if (isSystemAdminAccess) {
       const result = await supabase.rpc("fn_admin_mo_minh_chung", {
         p_minh_chung_id: id,
       });

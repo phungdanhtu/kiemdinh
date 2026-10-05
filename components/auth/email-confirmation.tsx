@@ -26,34 +26,39 @@ export function EmailConfirmation() {
   const [tokenHash, setTokenHash] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!supabase) {
-      setState("invalid");
-      setMessage("Hệ thống xác thực chưa được cấu hình.");
-      return;
+    function applyRequest() {
+      if (!supabase) {
+        setState("invalid");
+        setMessage("Hệ thống xác thực chưa được cấu hình.");
+        return;
+      }
+
+      const request = readConfirmationRequest();
+      if (request.hasError) {
+        setState("invalid");
+        setMessage("Liên kết xác thực không hợp lệ, đã hết hạn hoặc đã được sử dụng.");
+        window.history.replaceState({}, "", "/xac-thuc-email");
+        return;
+      }
+
+      setTokenHash(request.tokenHash);
+      if (request.tokenHash) {
+        setState("ready");
+      }
+      if (!request.tokenHash && !request.hasSession) {
+        setState("invalid");
+        setMessage("Không tìm thấy mã xác thực trong liên kết này.");
+        return;
+      }
+
+      if (request.hasSession) {
+        setState("ready");
+        setMessage("Email đã được xác thực. Bấm tiếp tục để đóng phiên xác thực và đến trang đăng nhập.");
+      }
     }
 
-    const request = readConfirmationRequest();
-    if (request.hasError) {
-      setState("invalid");
-      setMessage("Liên kết xác thực không hợp lệ, đã hết hạn hoặc đã được sử dụng.");
-      window.history.replaceState({}, "", "/xac-thuc-email");
-      return;
-    }
-
-    setTokenHash(request.tokenHash);
-    if (request.tokenHash) {
-      setState("ready");
-    }
-    if (!request.tokenHash && !request.hasSession) {
-      setState("invalid");
-      setMessage("Không tìm thấy mã xác thực trong liên kết này.");
-      return;
-    }
-
-    if (request.hasSession) {
-      setState("ready");
-      setMessage("Email đã được xác thực. Bấm tiếp tục để đóng phiên xác thực và đến trang đăng nhập.");
-    }
+    const timer = window.setTimeout(applyRequest, 0);
+    return () => window.clearTimeout(timer);
   }, [supabase]);
 
   async function confirmEmail() {

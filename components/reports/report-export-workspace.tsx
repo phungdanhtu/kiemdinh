@@ -124,6 +124,7 @@ const exports: ExportItem[] = [
   { approvalWorkflow: false, endpoint: "danh-muc-minh-chung", reportType: "danh_muc_minh_chung" },
   { approvalWorkflow: false, endpoint: "goi-minh-chung", reportType: "goi_minh_chung" },
   { approvalWorkflow: false, endpoint: "export-json", reportType: "du_lieu_nam_hoc_json" },
+  { approvalWorkflow: false, endpoint: "luu-tru", reportType: "goi_luu_tru" },
 ];
 
 const exportPresentation: Record<string, ExportPresentation> = {
@@ -150,6 +151,13 @@ const exportPresentation: Record<string, ExportPresentation> = {
     downloadLabel: "Tải tệp ZIP",
     format: "ZIP",
     title: "Tệp minh chứng đính kèm",
+  },
+  goi_luu_tru: {
+    description:
+      "Gói lưu trữ cả năm học để cất giữ tại đơn vị: dữ liệu, Mẫu 1 và Mẫu 2, danh mục, tệp minh chứng và tệp kiểm tra toàn vẹn. Hệ thống không giữ bản sao.",
+    downloadLabel: "Tải gói lưu trữ",
+    format: "ZIP",
+    title: "Gói lưu trữ năm học (lưu trên máy của đơn vị)",
   },
   du_lieu_nam_hoc_json: {
     description: "Bản sao dữ liệu có cấu trúc dành cho sao lưu hoặc trao đổi kỹ thuật.",
@@ -1374,7 +1382,7 @@ function SupportingExportRow(props: {
   const presentation = exportPresentation[props.item.reportType];
   const Icon = props.item.reportType === "danh_muc_minh_chung"
     ? FileSpreadsheet
-    : props.item.reportType === "goi_minh_chung"
+    : props.item.reportType === "goi_minh_chung" || props.item.reportType === "goi_luu_tru"
       ? Archive
       : Database;
 

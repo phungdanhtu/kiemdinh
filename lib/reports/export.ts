@@ -102,12 +102,19 @@ function normalizedPositiveInteger(value: number | undefined, fallback: number, 
   return Math.min(value, maximum);
 }
 
-export async function buildEvidenceZip(
+export type ArchiveEntryRecorder = (entry: { bytes: number; content: Uint8Array | string; name: string }) => void;
+
+/**
+ * Thêm danh mục và các tệp minh chứng vào một archive đang mở. Dùng chung cho gói
+ * minh chứng và gói lưu trữ năm học. Mỗi đợt chỉ giữ tối đa một nhóm tệp trong bộ nhớ.
+ */
+export async function appendEvidenceEntries(
+  archive: archiver.Archiver,
   data: ReportData,
   supabase: ReportSupabaseClient,
   options: EvidenceZipOptions = {},
+  record?: ArchiveEntryRecorder,
 ) {
-  const archive = archiver("zip", { zlib: { level: 6 } });
   const catalog = await buildEvidenceCatalogXlsx(data);
   const downloadTimeoutMs = normalizedPositiveInteger(
     options.downloadTimeoutMs,
@@ -124,14 +131,18 @@ export async function buildEvidenceZip(
     DEFAULT_MAX_CONCURRENT_DOWNLOADS,
     2,
   );
-  archive.append(Readable.from([new Uint8Array(catalog)]), { name: "danh-muc-minh-chung.xlsx" });
+  const catalogBytes = new Uint8Array(catalog);
+  archive.append(Readable.from([catalogBytes]), { name: "danh-muc-minh-chung.xlsx" });
+  record?.({ bytes: catalogBytes.byteLength, content: catalogBytes, name: "danh-muc-minh-chung.xlsx" });
 
   const downloadableEvidence = [];
 
   for (const item of data.evidence) {
     if (!item.storage_path) {
       const note = `Minh chứng ${item.ma} không có tệp trong Storage. Vị trí/URL: ${storageOrLink(item) || "chưa có"}`;
-      archive.append(note, { name: `minh-chung/${sanitizeFileName(item.ma)} - khong-co-tep.txt` });
+      const noteName = `minh-chung/${sanitizeFileName(item.ma)} - khong-co-tep.txt`;
+      archive.append(note, { name: noteName });
+      record?.({ bytes: Buffer.byteLength(note), content: note, name: noteName });
       continue;
     }
 
@@ -165,12 +176,20 @@ export async function buildEvidenceZip(
     );
 
     for (const item of downloaded) {
-      archive.append(Readable.from([item.content]), {
-        name: `minh-chung/${item.fileName}`,
-      });
+      const entryName = `minh-chung/${item.fileName}`;
+      archive.append(Readable.from([item.content]), { name: entryName });
+      record?.({ bytes: item.content.byteLength, content: item.content, name: entryName });
     }
   }
+}
 
+export async function buildEvidenceZip(
+  data: ReportData,
+  supabase: ReportSupabaseClient,
+  options: EvidenceZipOptions = {},
+) {
+  const archive = archiver("zip", { zlib: { level: 6 } });
+  await appendEvidenceEntries(archive, data, supabase, options);
   void archive.finalize();
   return Readable.toWeb(archive) as ReadableStream<Uint8Array>;
 }

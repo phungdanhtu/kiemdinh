@@ -92,6 +92,8 @@ Quản trị hệ thống có thể nhập danh mục cơ sở giáo dục từ 
 - `docs/SPRINT-16-RESULT.md`: hợp đồng lỗi API, phân trang, rate limit và tối ưu xuất ZIP.
 - `docs/SPRINT-17-RESULT.md`: ràng buộc dữ liệu, request ID, health endpoint và hợp đồng cảnh báo production.
 - `docs/SPRINT-17-OPERATIONS.md`: thứ tự rollout, Saved Query, kiểm tra quyền và xử lý sự cố Sprint 17.
+- `docs/PHAN-CAP-GIAM-SAT.md`: tài khoản Sở/xã chỉ xem, Sở tạo trường, Phó Chủ tịch, gói lưu trữ cục bộ.
+- `docs/BACKUP-HANG-TUAN.md`: sao lưu dữ liệu hằng tuần (chưa đặt lịch).
 - `CHANGELOG.md`: tóm tắt quyết định kiến trúc qua các sprint.
 
 ## Cấu Trúc Thư Mục

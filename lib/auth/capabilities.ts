@@ -2,6 +2,7 @@ export type AppRole =
   | "SYSTEM_ADMIN"
   | "PRINCIPAL"
   | "SELF_ASSESSMENT_CHAIR"
+  | "SELF_ASSESSMENT_VICE_CHAIR"
   | "SECRETARY"
   | "MEMBER"
   | "TEACHER"
@@ -14,6 +15,7 @@ export type PageCapability =
   | "page.admin.evidence"
   | "page.admin.standards"
   | "page.admin.operations"
+  | "page.admin.supervisors"
   | "page.dashboard"
   | "page.work"
   | "page.standards"
@@ -41,7 +43,7 @@ export type ActionCapability =
 
 export type Capability = PageCapability | ActionCapability;
 
-const managementRoles: AppRole[] = ["PRINCIPAL", "SELF_ASSESSMENT_CHAIR", "SECRETARY"];
+const managementRoles: AppRole[] = ["PRINCIPAL", "SELF_ASSESSMENT_CHAIR", "SELF_ASSESSMENT_VICE_CHAIR", "SECRETARY"];
 const evidenceRoles: AppRole[] = [...managementRoles, "MEMBER", "TEACHER"];
 
 export const capabilityRoles: Record<Capability, readonly AppRole[]> = {
@@ -51,6 +53,7 @@ export const capabilityRoles: Record<Capability, readonly AppRole[]> = {
   "page.admin.evidence": ["SYSTEM_ADMIN"],
   "page.admin.standards": ["SYSTEM_ADMIN"],
   "page.admin.operations": ["SYSTEM_ADMIN"],
+  "page.admin.supervisors": ["SYSTEM_ADMIN"],
   "page.dashboard": managementRoles,
   "page.work": [...managementRoles, "MEMBER", "TEACHER"],
   "page.standards": [...managementRoles, "MEMBER", "TEACHER"],
@@ -58,21 +61,21 @@ export const capabilityRoles: Record<Capability, readonly AppRole[]> = {
   "page.evidence.health": managementRoles,
   "page.evidence.verify": managementRoles,
   "page.assessment": [...managementRoles, "MEMBER"],
-  "page.assessment.approve": ["PRINCIPAL", "SELF_ASSESSMENT_CHAIR"],
+  "page.assessment.approve": ["PRINCIPAL", "SELF_ASSESSMENT_CHAIR", "SELF_ASSESSMENT_VICE_CHAIR"],
   "page.improvement": managementRoles,
-  "page.council": ["PRINCIPAL", "SELF_ASSESSMENT_CHAIR"],
+  "page.council": ["PRINCIPAL", "SELF_ASSESSMENT_CHAIR", "SELF_ASSESSMENT_VICE_CHAIR"],
   "page.reports": managementRoles,
-  "page.report_approval": ["PRINCIPAL", "SELF_ASSESSMENT_CHAIR"],
+  "page.report_approval": ["PRINCIPAL", "SELF_ASSESSMENT_CHAIR", "SELF_ASSESSMENT_VICE_CHAIR"],
   "page.approved_reports": [...managementRoles, "VIEWER"],
   "page.legal": managementRoles,
   "page.audit": ["PRINCIPAL"],
-  "page.settings": ["PRINCIPAL", "SELF_ASSESSMENT_CHAIR"],
+  "page.settings": ["PRINCIPAL", "SELF_ASSESSMENT_CHAIR", "SELF_ASSESSMENT_VICE_CHAIR"],
   "action.evidence.verify": managementRoles,
-  "action.assessment.approve": ["PRINCIPAL", "SELF_ASSESSMENT_CHAIR"],
+  "action.assessment.approve": ["PRINCIPAL", "SELF_ASSESSMENT_CHAIR", "SELF_ASSESSMENT_VICE_CHAIR"],
   "action.assessment.simulate": managementRoles,
-  "action.council.manage": ["PRINCIPAL", "SELF_ASSESSMENT_CHAIR"],
+  "action.council.manage": ["PRINCIPAL", "SELF_ASSESSMENT_CHAIR", "SELF_ASSESSMENT_VICE_CHAIR"],
   "action.report.export": managementRoles,
-  "action.report.approve": ["PRINCIPAL", "SELF_ASSESSMENT_CHAIR"],
+  "action.report.approve": ["PRINCIPAL", "SELF_ASSESSMENT_CHAIR", "SELF_ASSESSMENT_VICE_CHAIR"],
 };
 
 const routeCapabilities: Array<{ match: RegExp; capability: PageCapability }> = [
@@ -81,6 +84,7 @@ const routeCapabilities: Array<{ match: RegExp; capability: PageCapability }> = 
   { match: /^\/quan-tri\/minh-chung(?:\/|$)/, capability: "page.admin.evidence" },
   { match: /^\/quan-tri\/bo-tieu-chuan(?:\/|$)/, capability: "page.admin.standards" },
   { match: /^\/quan-tri\/van-hanh(?:\/|$)/, capability: "page.admin.operations" },
+  { match: /^\/quan-tri\/giam-sat(?:\/|$)/, capability: "page.admin.supervisors" },
   { match: /^\/quan-tri(?:\/|$)/, capability: "page.admin.overview" },
   { match: /^\/bao-cao\/cho-duyet(?:\/|$)/, capability: "page.report_approval" },
   { match: /^\/bao-cao\/da-phe-duyet(?:\/|$)/, capability: "page.approved_reports" },
