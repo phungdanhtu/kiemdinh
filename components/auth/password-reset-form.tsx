@@ -9,6 +9,8 @@ import {
   isSupabaseConfigured,
 } from "@/lib/supabase/client";
 import { Alert } from "@/components/ui/alert";
+import { classifyAuthError } from "@/lib/auth/auth-errors";
+import { MIN_PASSWORD_LENGTH } from "@/lib/auth/password-policy";
 
 type ResetStep = "checking" | "invalid" | "request" | "update";
 type MessageTone = "danger" | "info" | "success" | "warning";
@@ -181,7 +183,9 @@ export function PasswordResetForm({ initialRecoveryError = false }: PasswordRese
 
     if (error) {
       setMessage(
-        "Chưa thể cập nhật mật khẩu. Hãy mở đúng liên kết khôi phục mới nhất trong email rồi thử lại.",
+        classifyAuthError(error) === "weak_password"
+          ? `Mật khẩu chưa hợp lệ. Vui lòng dùng mật khẩu tối thiểu ${MIN_PASSWORD_LENGTH} ký tự.`
+          : "Chưa thể cập nhật mật khẩu. Hãy mở đúng liên kết khôi phục mới nhất trong email rồi thử lại.",
       );
       setMessageTone("danger");
       return;
@@ -220,7 +224,7 @@ export function PasswordResetForm({ initialRecoveryError = false }: PasswordRese
             Mật khẩu mới
             <input
               className="form-control mt-2"
-              minLength={6}
+              minLength={MIN_PASSWORD_LENGTH}
               type="password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}

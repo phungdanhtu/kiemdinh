@@ -8,7 +8,9 @@ import {
   getPublicAppUrl,
   isSupabaseConfigured,
 } from "@/lib/supabase/client";
-import { classifyLoginFailure } from "@/lib/observability/auth-events";
+import type { LoginFailureReason } from "@/lib/observability/auth-events";
+import { authErrorMessage, authFailureReason } from "@/lib/auth/auth-errors";
+import { MIN_PASSWORD_LENGTH, PASSWORD_POLICY_MESSAGE, isAcceptablePassword } from "@/lib/auth/password-policy";
 import { Alert } from "@/components/ui/alert";
 import { SchoolPicker } from "@/components/auth/school-picker";
 import { firstRouteForRoles } from "@/lib/auth/navigation";
@@ -27,34 +29,12 @@ import {
 type AuthMode = "dang_nhap" | "dang_ky";
 type MessageTone = "danger" | "info" | "success" | "warning";
 
-function authErrorMessage(message: string) {
-  const normalized = message.toLowerCase();
-
-  if (normalized.includes("invalid login") || normalized.includes("invalid credentials")) {
-    return "Email hoặc mật khẩu chưa đúng. Vui lòng kiểm tra lại thông tin đăng nhập.";
-  }
-
-  if (normalized.includes("email not confirmed")) {
-    return "Tài khoản chưa xác nhận email. Hãy mở email xác nhận trước khi đăng nhập.";
-  }
-
-  if (normalized.includes("already registered") || normalized.includes("user already registered")) {
-    return "Email này đã có tài khoản. Hãy chuyển sang tab Đăng nhập.";
-  }
-
-  if (normalized.includes("password")) {
-    return "Mật khẩu chưa hợp lệ. Vui lòng dùng mật khẩu tối thiểu 6 ký tự.";
-  }
-
-  return "Không xử lý được yêu cầu. Vui lòng thử lại hoặc liên hệ quản trị hệ thống.";
-}
-
-async function reportLoginFailure(message: string) {
+async function reportLoginFailure(reason: LoginFailureReason) {
   try {
     await fetch("/api/observability/auth-failure", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ reason: classifyLoginFailure(message) }),
+      body: JSON.stringify({ reason }),
       keepalive: true,
     });
   } catch {
@@ -211,6 +191,12 @@ export function LoginForm() {
       return;
     }
 
+    if (mode === "dang_ky" && !isAcceptablePassword(password)) {
+      setMessage(PASSWORD_POLICY_MESSAGE);
+      setMessageTone("warning");
+      return;
+    }
+
     setIsSubmitting(true);
     setMessage("");
 
@@ -240,9 +226,9 @@ export function LoginForm() {
       }
       setMessage(emailNotConfirmed
         ? "Tài khoản chưa xác thực email. Hãy mở email xác thực hoặc yêu cầu gửi lại trước khi đăng nhập."
-        : authErrorMessage(result.error.message));
+        : authErrorMessage(result.error));
       setMessageTone("danger");
-      void reportLoginFailure(result.error.message);
+      void reportLoginFailure(authFailureReason(result.error));
       return;
     }
 
@@ -383,7 +369,7 @@ export function LoginForm() {
             value={password}
             onChange={(event) => setPassword(event.target.value)}
             required
-            minLength={6}
+            minLength={mode === "dang_ky" ? MIN_PASSWORD_LENGTH : undefined}
           />
         </label>
 

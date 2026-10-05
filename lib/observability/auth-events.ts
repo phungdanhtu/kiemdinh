@@ -2,6 +2,10 @@ export const LOGIN_FAILURE_REASONS = [
   "email_not_confirmed",
   "invalid_credentials",
   "rate_limited",
+  "rate_limited_email",
+  "email_delivery_failed",
+  "weak_password",
+  "signup_disabled",
   "service_unavailable",
   "unknown",
 ] as const;
