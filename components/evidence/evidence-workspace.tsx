@@ -26,6 +26,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { LoadingState } from "@/components/ui/loading-state";
 import { DEFAULT_PAGE_SIZE, Pagination } from "@/components/ui/pagination";
 import { EvidenceSubnav } from "@/components/evidence/evidence-subnav";
+import { sourceYearLabel, sourceYearOptions } from "@/lib/evidence-source-year";
 
 type EvidenceWithCriteria = Evidence & {
   criteria: Criterion[];
@@ -306,6 +307,7 @@ export function EvidenceWorkspace({ mode = "list" }: { mode?: "list" | "create" 
           criteria={criteria}
           profile={profile}
           selectedYearId={selectedYearId}
+          selectedYearName={years.find((year) => year.id === selectedYearId)?.ten ?? ""}
           supabase={supabase}
           onCancel={() => router.push("/minh-chung")}
           onDone={async (text) => {
@@ -398,6 +400,7 @@ export function EvidenceWorkspace({ mode = "list" }: { mode?: "list" | "create" 
                 </div>
                 <div className="text-sm text-[var(--color-graphite)]/70">
                   <p>{formatEvidenceStatus(item.trang_thai_xac_minh)}</p>
+                  {item.nam_bat_dau_nguon ? <p>Năm học: {sourceYearLabel(item.nam_bat_dau_nguon)}</p> : null}
                   <p>{item.ngay_ban_hanh ? `Ban hành: ${item.ngay_ban_hanh}` : "Chưa có ngày ban hành"}</p>
                   <p>{item.ngay_het_gia_tri ? `Hết giá trị: ${item.ngay_het_gia_tri}` : "Không"}</p>
                 </div>
@@ -420,6 +423,7 @@ function EvidenceCreateForm(props: {
   criteria: Criterion[];
   profile: Profile | null;
   selectedYearId: string;
+  selectedYearName: string;
   supabase: ReturnType<typeof createBrowserSupabaseClient> | null;
   onCancel: () => void;
   onDone: (message: string) => Promise<void>;
@@ -437,6 +441,7 @@ function EvidenceCreateForm(props: {
   const [rootCriterionId, setRootCriterionId] = useState("");
   const [ten, setTen] = useState("");
   const [ngayBanHanh, setNgayBanHanh] = useState("");
+  const [namBatDauNguon, setNamBatDauNguon] = useState("");
   const [ngayHetGiaTri, setNgayHetGiaTri] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [hyperlink, setHyperlink] = useState("");
@@ -610,6 +615,7 @@ function EvidenceCreateForm(props: {
       requestKey: finalizeKeyRef.current,
       duongDan: hyperlink,
       namHocId: props.selectedYearId,
+      namBatDauNguon: namBatDauNguon ? Number(namBatDauNguon) : null,
       ngayBanHanh: ngayBanHanh || null,
       ngayHetGiaTri: ngayHetGiaTri || null,
       storagePath,
@@ -798,6 +804,24 @@ function EvidenceCreateForm(props: {
                 value={ngayHetGiaTri}
                 onChange={(event) => setNgayHetGiaTri(event.target.value)}
               />
+            </label>
+            <label className="text-sm font-medium lg:col-span-2">
+              Năm học của minh chứng
+              <select
+                className="form-control mt-2"
+                value={namBatDauNguon}
+                onChange={(event) => setNamBatDauNguon(event.target.value)}
+              >
+                <option value="">Tự xác định theo ngày ban hành</option>
+                {sourceYearOptions(props.selectedYearName).map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+              <span className="mt-1 block text-xs font-normal text-[var(--color-graphite)]/65">
+                Tự đánh giá dùng minh chứng của năm học đang đánh giá và 3 năm học liền kề trước đó.
+              </span>
             </label>
           </div>
         )}

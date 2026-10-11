@@ -69,6 +69,7 @@ export type ReportEvidence = {
   hash_tep: string | null;
   kich_thuoc: number | null;
   ngay_ban_hanh: string | null;
+  nam_bat_dau_nguon?: number | null;
   ngay_het_gia_tri: string | null;
   ghi_chu: string | null;
   tieuChiIds: string[];
@@ -263,7 +264,7 @@ export async function collectReportData(
       .eq("la_du_lieu_demo", false),
     supabase
       .from("v_minh_chung_hop_le_danh_gia")
-      .select("id, ma, ten, loai_tep, duong_dan, storage_path, hash_tep, kich_thuoc, ngay_ban_hanh, ngay_het_gia_tri, ghi_chu")
+      .select("id, ma, ten, loai_tep, duong_dan, storage_path, hash_tep, kich_thuoc, ngay_ban_hanh, ngay_het_gia_tri, nam_bat_dau_nguon, ghi_chu")
       .eq("co_so_id", profile.co_so_id)
       .eq("nam_hoc_id", namHocId)
       .eq("la_du_lieu_demo", false)

@@ -36,6 +36,7 @@ export type Evidence = {
   kich_thuoc: number | null;
   ngay_ban_hanh: string | null;
   ngay_het_gia_tri: string | null;
+  nam_bat_dau_nguon?: number | null;
   trang_thai_xac_minh: string;
   nguoi_tai_len: string | null;
   created_at: string;

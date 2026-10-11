@@ -205,3 +205,11 @@ Tài liệu này tóm tắt các quyết định kiến trúc quan trọng qua S
 - Script sao lưu dữ liệu hằng tuần (chưa đặt lịch, chờ chốt nơi lưu và khóa).
 - CI chạy khi push vào `master`.
 
+## Hội đồng theo Thông tư, nhập hàng loạt, năm học của minh chứng (migration 081–082)
+
+- Minh chứng có thuộc tính năm học của minh chứng (năm học đang đánh giá hoặc 3 năm liền kề trước đó); không tạo năm học lịch sử vì mọi ràng buộc gắn khóa theo đúng một năm học.
+- Hội đồng có 7 chức danh (Chủ tịch, Phó Chủ tịch, Thư ký tổng hợp, Nhóm trưởng, Nhóm phó, Thư ký nhóm, Ủy viên), thành phần đại diện và nhóm Tiêu chuẩn. Chỉ định tự cấp vai trò hệ thống và phân công tiêu chí cho các chức danh nhóm.
+- Chỉ Hiệu trưởng chỉ định Chủ tịch/Phó Chủ tịch; trigger chặn ghi trực tiếp vào bảng.
+- Nhập thành viên hàng loạt từ Excel (mẫu, xem trước, ghi toàn bộ hoặc không gì cả); người chưa có tài khoản nhận lời mời mang chỉ định.
+- `fn_chap_nhan_loi_moi` và `fn_tu_dang_ky_vao_co_so` áp dụng lời mời đang chờ cho người đã có hồ sơ trong đúng trường.
+

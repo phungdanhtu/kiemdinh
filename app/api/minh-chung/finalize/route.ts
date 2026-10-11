@@ -31,6 +31,7 @@ type FinalizeEvidenceBody = {
   duongDan?: unknown;
   ngayBanHanh?: unknown;
   ngayHetGiaTri?: unknown;
+  namBatDauNguon?: unknown;
 };
 
 function createRequestSupabaseClient(authorization: string) {
@@ -74,6 +75,18 @@ function validateBody(body: FinalizeEvidenceBody) {
   const ngayHetGiaTri = rawNgayHetGiaTri
     ? isoDateSchema.parse(rawNgayHetGiaTri, "ngayHetGiaTri")
     : "";
+  const namBatDauNguon =
+    body.namBatDauNguon === null || body.namBatDauNguon === undefined || body.namBatDauNguon === ""
+      ? null
+      : Number(body.namBatDauNguon);
+
+  if (
+    namBatDauNguon !== null
+    && (!Number.isInteger(namBatDauNguon) || namBatDauNguon < 2000 || namBatDauNguon > 2100)
+  ) {
+    throw apiErrors.unprocessable("Năm học của minh chứng không hợp lệ.");
+  }
+
   const tieuChiIds = Array.isArray(body.tieuChiIds)
     ? [
         ...new Set(
@@ -132,6 +145,7 @@ function validateBody(body: FinalizeEvidenceBody) {
 
   return {
     duongDan,
+    namBatDauNguon,
     namHocId,
     ngayBanHanh,
     ngayHetGiaTri,
@@ -263,6 +277,24 @@ async function finalizeEvidence(
           ? databaseApiError(createError, "Không thể hoàn tất minh chứng.")
           : apiErrors.internal("Hệ thống chưa trả về mã minh chứng."),
       );
+    }
+
+    if (body.namBatDauNguon !== null) {
+      const { error: sourceYearError } = await supabase.rpc("fn_dat_nam_hoc_nguon_minh_chung", {
+        p_minh_chung_id: result.id,
+        p_nam_bat_dau: body.namBatDauNguon,
+      });
+
+      if (sourceYearError) {
+        logServerError("evidence_source_year_rejected", sourceYearError, {
+          operation: "finalize_evidence",
+          ...requestContext,
+          status: 400,
+        });
+        return apiErrorResponse(
+          databaseApiError(sourceYearError, "Không thể gán năm học cho minh chứng."),
+        );
+      }
     }
 
     return NextResponse.json(

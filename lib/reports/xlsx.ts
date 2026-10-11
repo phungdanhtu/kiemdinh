@@ -12,6 +12,7 @@ export async function buildEvidenceCatalogXlsx(data: ReportData) {
     { header: "TT", key: "tt", width: 8 },
     { header: "Mã", key: "ma", width: 18 },
     { header: "Tên", key: "ten", width: 42 },
+    { header: "Năm học của minh chứng", key: "nam_hoc", width: 18 },
     { header: "Định dạng/vị trí lưu trữ hoặc đường dẫn điện tử", key: "vi_tri", width: 52 },
     { header: "Ghi chú", key: "ghi_chu", width: 28 },
   ];
@@ -24,6 +25,7 @@ export async function buildEvidenceCatalogXlsx(data: ReportData) {
       tt: index + 1,
       ma: item.ma,
       ten: item.ten,
+      nam_hoc: item.nam_bat_dau_nguon ? `${item.nam_bat_dau_nguon}-${item.nam_bat_dau_nguon + 1}` : "",
       vi_tri: storageOrLink(item),
       ghi_chu: item.ghi_chu ?? "",
     });
