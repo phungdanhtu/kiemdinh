@@ -20,6 +20,25 @@ Tài liệu này mô tả migration `081` và `082`.
 ### Khi nào cần năm học lịch sử thật
 Chỉ khi trường muốn lưu trọn bộ hồ sơ tự đánh giá riêng cho từng năm cũ (Mẫu 1, Mẫu 2 của các năm trước). Khi đó tạo bằng chức năng tạo năm học hiện có và nhập dữ liệu theo từng năm; không dùng chéo minh chứng giữa các năm.
 
+### Hiệu lực của minh chứng lịch sử (migration 083)
+Hiệu lực được xét tại ngày kết thúc của **năm học mà minh chứng thuộc về**, không phải ngày hôm nay: minh chứng hợp lệ khi chưa có ngày hết giá trị, hoặc ngày hết giá trị không sớm hơn `min(hôm nay, ngày kết thúc năm học của minh chứng)`. Ví dụ minh chứng của 2023-2024 hết giá trị 30/06/2024 vẫn hợp lệ cho tự đánh giá 2026-2027; hết giá trị 01/01/2024 thì không. Quy tắc áp dụng thống nhất ở view minh chứng hợp lệ, các hàm kiểm tra tự đánh giá, bước gửi duyệt và màn hình kiểm tra tình trạng. Với minh chứng của năm đang đánh giá, kết quả giữ nguyên như trước.
+
+### Lọc và đổi nhãn (giao diện)
+- Kho minh chứng có bộ lọc **Năm học của minh chứng**; màn hình chi tiết có ô chọn và nút **Lưu năm học**.
+- Màn hình giám sát của Sở và xã hiển thị cột năm học và có bộ lọc theo năm học của minh chứng.
+
+### Độ phủ minh chứng (migration 084)
+Màn hình **Minh chứng → Độ phủ 3 năm** cho từng tiêu chí biết số minh chứng hợp lệ trên tổng số minh chứng ở năm đang đánh giá và 3 năm liền kề. Ô đỏ: chưa có minh chứng; ô vàng: có nhưng chưa hợp lệ; ô xanh: đã có minh chứng hợp lệ. Tài khoản Sở/xã xem được cùng báo cáo ở tab **Độ phủ 3 năm** của trường.
+
+### Mang minh chứng sang năm học mới (migration 085)
+Màn hình **Minh chứng → Mang sang năm mới** (Hiệu trưởng, Chủ tịch/Phó Chủ tịch, Thư ký).
+- Chọn năm học đích; hệ thống liệt kê minh chứng của năm học khác nằm trong cửa sổ 3 năm của năm đích (không liệt kê minh chứng bị từ chối).
+- Mỗi minh chứng được mang sang tạo một **bản ghi mới ở năm đích dùng chung tệp gốc** (cùng đường dẫn, cùng SHA-256, không sao chép tệp), có mã riêng theo bộ đếm của trường, giữ nhãn năm học và trạng thái xác minh, kèm ghi chú "Mang sang từ MC.x.y.zz" và `nguon_minh_chung_id` để truy vết.
+- Gắn các tiêu chí tương ứng của năm đích theo **mã tiêu chí**; minh chứng không có tiêu chí tương ứng bị bỏ qua và được báo.
+- Với bản tự đánh giá của năm đích kế thừa từ năm trước (trạng thái nháp hoặc kế thừa chờ cập nhật), minh chứng mang sang được gắn lại vào đúng bản tự đánh giá.
+- Chạy lại không tạo trùng (chỉ mục duy nhất theo năm đích và minh chứng gốc). Minh chứng gốc ở năm cũ không bị thay đổi.
+- Lưu ý: hai bản ghi cùng trỏ một tệp; việc dọn tệp mồ côi chỉ xóa tệp không còn bản ghi nào tham chiếu.
+
 ## 2. Hội đồng tự đánh giá theo Thông tư
 
 ### Chức danh

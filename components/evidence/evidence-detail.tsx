@@ -16,6 +16,7 @@ import {
 import { Alert } from "@/components/ui/alert";
 import { LoadingState } from "@/components/ui/loading-state";
 import { EvidenceAiReview } from "@/components/evidence/evidence-ai-review";
+import { sourceYearLabel, sourceYearOptions } from "@/lib/evidence-source-year";
 
 export function EvidenceDetail({ evidenceId }: { evidenceId: string }) {
   const router = useRouter();
@@ -29,6 +30,9 @@ export function EvidenceDetail({ evidenceId }: { evidenceId: string }) {
   const [evidence, setEvidence] = useState<Evidence | null>(null);
   const [links, setLinks] = useState<EvidenceCriterionLink[]>([]);
   const [message, setMessage] = useState("");
+  const [schoolYearName, setSchoolYearName] = useState("");
+  const [sourceYear, setSourceYear] = useState("");
+  const [savingSourceYear, setSavingSourceYear] = useState(false);
 
   const loadDetail = useCallback(async () => {
     if (!supabase) {
@@ -68,6 +72,14 @@ export function EvidenceDetail({ evidenceId }: { evidenceId: string }) {
 
     const enrichedLinks = (linkData ?? []) as unknown as EvidenceCriterionLink[];
 
+    const { data: yearData } = await supabase
+      .from("nam_hoc")
+      .select("ten")
+      .eq("id", (evidenceData as Evidence).nam_hoc_id)
+      .maybeSingle();
+
+    setSchoolYearName((yearData as { ten?: string } | null)?.ten ?? "");
+    setSourceYear(String((evidenceData as Evidence).nam_bat_dau_nguon ?? ""));
     setEvidence(evidenceData as Evidence);
     setLinks(enrichedLinks);
   }, [evidenceId, router, supabase]);
@@ -79,6 +91,28 @@ export function EvidenceDetail({ evidenceId }: { evidenceId: string }) {
 
     return () => window.clearTimeout(timer);
   }, [loadDetail]);
+
+  async function saveSourceYear() {
+    if (!supabase || !evidence || !sourceYear) return;
+
+    setSavingSourceYear(true);
+    setMessage("");
+
+    const { error } = await supabase.rpc("fn_dat_nam_hoc_nguon_minh_chung", {
+      p_minh_chung_id: evidence.id,
+      p_nam_bat_dau: Number(sourceYear),
+    });
+
+    setSavingSourceYear(false);
+
+    if (error) {
+      setMessage(toUserMessage(error, "Không đổi được năm học của minh chứng."));
+      return;
+    }
+
+    setMessage("Đã đổi năm học của minh chứng.");
+    await loadDetail();
+  }
 
   async function openFile() {
     if (!supabase || !evidence?.storage_path) {
@@ -166,8 +200,43 @@ export function EvidenceDetail({ evidenceId }: { evidenceId: string }) {
             value={evidence.ngay_het_gia_tri ?? "Không ghi hạn"}
           />
           <Info label="SHA-256" value={evidence.hash_tep ?? "Không có"} />
+          <Info
+            label="Năm học của minh chứng"
+            value={evidence.nam_bat_dau_nguon ? sourceYearLabel(evidence.nam_bat_dau_nguon) : "Chưa ghi"}
+          />
         </dl>
       </section>
+
+      {sourceYearOptions(schoolYearName).length > 0 ? (
+        <section className="surface-card grid gap-3 p-5 sm:grid-cols-[1fr_auto] sm:items-end">
+          <label className="text-sm font-medium">
+            Năm học của minh chứng
+            <select
+              className="form-control mt-2"
+              value={sourceYear}
+              onChange={(event) => setSourceYear(event.target.value)}
+            >
+              {sourceYearOptions(schoolYearName).map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+            <span className="mt-1 block text-xs font-normal text-[var(--color-graphite)]/65">
+              Tự đánh giá dùng minh chứng của năm học đang đánh giá và 3 năm học liền kề trước đó. Hiệu lực được xét tại ngày
+              kết thúc của năm học này.
+            </span>
+          </label>
+          <button
+            className="button-secondary"
+            disabled={savingSourceYear || !sourceYear || sourceYear === String(evidence.nam_bat_dau_nguon ?? "")}
+            type="button"
+            onClick={() => void saveSourceYear()}
+          >
+            {savingSourceYear ? "Đang lưu…" : "Lưu năm học"}
+          </button>
+        </section>
+      ) : null}
 
       <section className="surface-card overflow-hidden">
         <div className="border-b border-[var(--color-border)] px-5 py-4">

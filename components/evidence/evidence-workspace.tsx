@@ -38,6 +38,7 @@ type Filters = {
   tieuChuan: string;
   tieuChiIds: string[];
   trangThai: string;
+  namBatDauNguon: string;
 };
 
 export function EvidenceWorkspace({ mode = "list" }: { mode?: "list" | "create" }) {
@@ -63,6 +64,7 @@ export function EvidenceWorkspace({ mode = "list" }: { mode?: "list" | "create" 
     tieuChuan: "",
     tieuChiIds: [],
     trangThai: "",
+    namBatDauNguon: "",
   });
 
   const activeYear = years.find((year) => year.trang_thai === "dang_hoat_dong");
@@ -72,7 +74,8 @@ export function EvidenceWorkspace({ mode = "list" }: { mode?: "list" | "create" 
       filters.namHocId ||
       filters.tieuChuan ||
       filters.tieuChiIds.length > 0 ||
-      filters.trangThai,
+      filters.trangThai ||
+      filters.namBatDauNguon,
   );
 
   const loadData = useCallback(async () => {
@@ -228,6 +231,10 @@ export function EvidenceWorkspace({ mode = "list" }: { mode?: "list" | "create" 
       query = query.eq("trang_thai_xac_minh", filters.trangThai);
     }
 
+    if (filters.namBatDauNguon) {
+      query = query.eq("nam_bat_dau_nguon", Number(filters.namBatDauNguon));
+    }
+
     if (eligibleEvidenceIds) {
       query = query.in("id", eligibleEvidenceIds);
     }
@@ -323,6 +330,7 @@ export function EvidenceWorkspace({ mode = "list" }: { mode?: "list" | "create" 
 
       {mode === "list" && (evidence.length > 0 || hasActiveFilters) ? (
         <EvidenceFilters
+          activeYearId={selectedYearId}
           criteria={criteria}
           filters={filters}
           setFilters={(nextFilters) => {
@@ -365,6 +373,7 @@ export function EvidenceWorkspace({ mode = "list" }: { mode?: "list" | "create" 
                           tieuChuan: "",
                           tieuChiIds: [],
                           trangThai: "",
+                          namBatDauNguon: "",
                         });
                       }}
                     >
@@ -889,6 +898,7 @@ function CriterionPicker(props: {
 }
 
 function EvidenceFilters(props: {
+  activeYearId: string;
   criteria: Criterion[];
   filters: Filters;
   setFilters: (filters: Filters) => void;
@@ -899,7 +909,8 @@ function EvidenceFilters(props: {
       props.filters.namHocId ||
       props.filters.tieuChuan ||
       props.filters.tieuChiIds.length > 0 ||
-      props.filters.trangThai,
+      props.filters.trangThai ||
+      props.filters.namBatDauNguon,
   );
 
   return (
@@ -956,6 +967,23 @@ function EvidenceFilters(props: {
           <option value="het_hieu_luc">Hết hiệu lực</option>
         </select>
       </label>
+      <label className="text-sm font-medium">
+        Năm học của minh chứng
+        <select
+          className="form-control mt-2"
+          value={props.filters.namBatDauNguon}
+          onChange={(event) => props.setFilters({ ...props.filters, namBatDauNguon: event.target.value })}
+        >
+          <option value="">Tất cả</option>
+          {sourceYearOptions(
+            props.years.find((year) => year.id === (props.filters.namHocId || props.activeYearId))?.ten,
+          ).map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      </label>
       <CriterionFilterGrid
         criteria={props.criteria}
         selectedIds={props.filters.tieuChiIds}
@@ -995,6 +1023,7 @@ function EvidenceFilters(props: {
               tieuChuan: "",
               tieuChiIds: [],
               trangThai: "",
+              namBatDauNguon: "",
             })
           }
         >

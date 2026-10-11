@@ -213,3 +213,10 @@ Tài liệu này tóm tắt các quyết định kiến trúc quan trọng qua S
 - Nhập thành viên hàng loạt từ Excel (mẫu, xem trước, ghi toàn bộ hoặc không gì cả); người chưa có tài khoản nhận lời mời mang chỉ định.
 - `fn_chap_nhan_loi_moi` và `fn_tu_dang_ky_vao_co_so` áp dụng lời mời đang chờ cho người đã có hồ sơ trong đúng trường.
 
+## Hoàn thiện minh chứng 3 năm (migration 083–085)
+
+- Hiệu lực minh chứng xét tại ngày kết thúc năm học của minh chứng, không còn coi minh chứng lịch sử là hết hạn oan (view, hàm kiểm tra, gửi duyệt, kiểm tra tình trạng).
+- Bộ lọc và nút đổi nhãn năm học của minh chứng; màn hình giám sát hiển thị nhãn và lọc theo năm học.
+- Báo cáo độ phủ minh chứng theo tiêu chí và năm học (trường và giám sát).
+- Mang minh chứng sang năm học mới: bản ghi mới dùng chung tệp, mã riêng, gắn tiêu chí theo mã và gắn lại vào bản tự đánh giá kế thừa.
+

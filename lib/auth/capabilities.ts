@@ -89,6 +89,8 @@ const routeCapabilities: Array<{ match: RegExp; capability: PageCapability }> = 
   { match: /^\/bao-cao\/cho-duyet(?:\/|$)/, capability: "page.report_approval" },
   { match: /^\/bao-cao\/da-phe-duyet(?:\/|$)/, capability: "page.approved_reports" },
   { match: /^\/minh-chung\/suc-khoe(?:\/|$)/, capability: "page.evidence.health" },
+  { match: /^\/minh-chung\/do-phu(?:\/|$)/, capability: "page.evidence.health" },
+  { match: /^\/minh-chung\/mang-sang(?:\/|$)/, capability: "page.evidence.verify" },
   { match: /^\/minh-chung\/xac-minh(?:\/|$)/, capability: "page.evidence.verify" },
   { match: /^\/minh-chung(?:\/|$)/, capability: "page.evidence" },
   { match: /^\/tu-danh-gia\/cho-duyet(?:\/|$)/, capability: "page.assessment.approve" },

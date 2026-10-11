@@ -7,6 +7,9 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { LoadingState } from "@/components/ui/loading-state";
 import { DEFAULT_PAGE_SIZE, Pagination } from "@/components/ui/pagination";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { CoverageTable } from "@/components/evidence/coverage-table";
+import { buildCoverage, type CoverageRow } from "@/lib/evidence-coverage";
+import { sourceYearLabel, sourceYearOptions } from "@/lib/evidence-source-year";
 import { toUserMessage } from "@/lib/errors/user-message";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 import {
@@ -54,6 +57,7 @@ type EvidenceRow = {
   kich_thuoc: number | null;
   co_tep: boolean;
   co_lien_ket: boolean;
+  nam_bat_dau_nguon: number | null;
   total_count: number;
 };
 
@@ -66,7 +70,7 @@ type ReportRow = {
   co_tep: boolean;
 };
 
-type Tab = "assessment" | "evidence" | "reports";
+type Tab = "assessment" | "evidence" | "coverage" | "reports";
 
 function formatBytes(value: number | null) {
   if (!value) return "—";
@@ -92,6 +96,8 @@ export function SupervisionSchoolDetail({ coSoId }: { coSoId: string }) {
   const [evidencePage, setEvidencePage] = useState(1);
   const [evidenceTotal, setEvidenceTotal] = useState(0);
   const [reports, setReports] = useState<ReportRow[]>([]);
+  const [coverageRows, setCoverageRows] = useState<CoverageRow[]>([]);
+  const [sourceYearFilter, setSourceYearFilter] = useState("");
   const [tabLoading, setTabLoading] = useState(false);
   const [openingId, setOpeningId] = useState<string | null>(null);
 
@@ -145,6 +151,7 @@ export function SupervisionSchoolDetail({ coSoId }: { coSoId: string }) {
       const { data, error } = await supabase.rpc("fn_giam_sat_danh_sach_minh_chung", {
         p_co_so_id: coSoId,
         p_limit: DEFAULT_PAGE_SIZE,
+        p_nam_bat_dau_nguon: sourceYearFilter ? Number(sourceYearFilter) : null,
         p_nam_hoc_id: yearId,
         p_offset: (evidencePage - 1) * DEFAULT_PAGE_SIZE,
       });
@@ -155,6 +162,13 @@ export function SupervisionSchoolDetail({ coSoId }: { coSoId: string }) {
         setEvidence(rows);
         setEvidenceTotal(rows[0]?.total_count ?? 0);
       }
+    } else if (tab === "coverage") {
+      const { data, error } = await supabase.rpc("fn_giam_sat_do_phu_minh_chung", {
+        p_co_so_id: coSoId,
+        p_nam_hoc_id: yearId,
+      });
+      if (error) setMessage(toUserMessage(error, "Không tải được độ phủ minh chứng."));
+      else setCoverageRows((data ?? []) as CoverageRow[]);
     } else {
       const { data, error } = await supabase.rpc("fn_giam_sat_danh_sach_bao_cao", {
         p_co_so_id: coSoId,
@@ -165,7 +179,7 @@ export function SupervisionSchoolDetail({ coSoId }: { coSoId: string }) {
     }
 
     setTabLoading(false);
-  }, [coSoId, evidencePage, supabase, tab, yearId]);
+  }, [coSoId, evidencePage, sourceYearFilter, supabase, tab, yearId]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => void loadTab(), 0);
@@ -253,6 +267,7 @@ export function SupervisionSchoolDetail({ coSoId }: { coSoId: string }) {
   const tabs: Array<{ key: Tab; label: string }> = [
     { key: "assessment", label: "Tự đánh giá" },
     { key: "evidence", label: "Minh chứng" },
+    { key: "coverage", label: "Độ phủ 3 năm" },
     { key: "reports", label: "Báo cáo đã phê duyệt" },
   ];
 
@@ -296,6 +311,29 @@ export function SupervisionSchoolDetail({ coSoId }: { coSoId: string }) {
           </select>
         </label>
       </section>
+
+      {tab === "evidence" ? (
+        <section className="admin-toolbar" aria-label="Lọc minh chứng theo năm học">
+          <label>
+            Năm học của minh chứng
+            <select
+              className="form-control"
+              value={sourceYearFilter}
+              onChange={(event) => {
+                setEvidencePage(1);
+                setSourceYearFilter(event.target.value);
+              }}
+            >
+              <option value="">Tất cả</option>
+              {sourceYearOptions(years.find((year) => year.id === yearId)?.ten).map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        </section>
+      ) : null}
 
       <nav aria-label="Nội dung giám sát" className="flex flex-wrap gap-2">
         {tabs.map((item) => (
@@ -364,6 +402,8 @@ export function SupervisionSchoolDetail({ coSoId }: { coSoId: string }) {
             </div>
           </section>
         )
+      ) : tab === "coverage" ? (
+        <CoverageTable coverage={buildCoverage(coverageRows)} onlyGaps={false} />
       ) : tab === "evidence" ? (
         evidence.length === 0 ? (
           <EmptyState title="Chưa có minh chứng" description="Trường chưa có minh chứng nào cho năm học này." />
@@ -376,6 +416,7 @@ export function SupervisionSchoolDetail({ coSoId }: { coSoId: string }) {
                     <th scope="col">Mã</th>
                     <th scope="col">Tên minh chứng</th>
                     <th scope="col">Xác minh</th>
+                    <th scope="col">Năm học</th>
                     <th scope="col">Ngày ban hành</th>
                     <th scope="col">Dung lượng</th>
                     <th scope="col">
@@ -396,6 +437,7 @@ export function SupervisionSchoolDetail({ coSoId }: { coSoId: string }) {
                           {verificationLabels[row.trang_thai_xac_minh] ?? row.trang_thai_xac_minh}
                         </StatusBadge>
                       </td>
+                      <td>{row.nam_bat_dau_nguon ? sourceYearLabel(row.nam_bat_dau_nguon) : "—"}</td>
                       <td>{formatDate(row.ngay_ban_hanh)}</td>
                       <td>{formatBytes(row.kich_thuoc)}</td>
                       <td>
