@@ -96,7 +96,7 @@ Hiệu trưởng có thể thêm, cập nhật hoặc xóa kế hoạch cải ti
 3. Danh sách được sắp xếp theo mức độ quan trọng của vai trò.
 4. Chọn ô vai trò của một thành viên để mở danh sách lựa chọn.
 5. Thêm hoặc bỏ vai trò phù hợp; nút **Lưu vai trò** chỉ xuất hiện khi có thay đổi.
-6. Phân công tiêu chí cho Giáo viên, Ủy viên hoặc Tổ trưởng nếu cần.
+6. Phân công tiêu chí cho Giáo viên hoặc Ủy viên nếu cần.
 
 Tài khoản mới chỉ nhận vai trò Giáo viên. Không cấp vai trò Hiệu trưởng, Chủ tịch Hội đồng hoặc Thư ký nếu chưa xác minh đúng người và trách nhiệm.
 

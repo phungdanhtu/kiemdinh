@@ -18,8 +18,8 @@ select is(
 
 select is(
   (select ten from public.vai_tro where ma = 'MEMBER'),
-  'Ủy viên / Tổ trưởng',
-  'Tên Ủy viên / Tổ trưởng khớp Phụ lục B'
+  'Ủy viên',
+  'Tên vai trò Ủy viên đã chỉnh theo yêu cầu'
 );
 
 select is(

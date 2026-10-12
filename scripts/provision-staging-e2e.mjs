@@ -6,7 +6,7 @@ const roles = [
   ["PRINCIPAL", "Hiệu trưởng"],
   ["SELF_ASSESSMENT_CHAIR", "Chủ tịch Hội đồng TĐG"],
   ["SECRETARY", "Thư ký Hội đồng"],
-  ["MEMBER", "Ủy viên / Tổ trưởng"],
+  ["MEMBER", "Ủy viên"],
   ["TEACHER", "Giáo viên"],
   ["VIEWER", "Khách chỉ đọc"],
 ];

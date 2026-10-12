@@ -10,7 +10,7 @@ Từ migration `010_permission_hardening_appendix_b.sql`, phân quyền chính �
 | Hiệu trưởng / Giám đốc | Toàn quyền trong đơn vị, phê duyệt báo cáo, xem dashboard. |
 | Chủ tịch Hội đồng TĐG | Phân công, duyệt nội dung, chốt mức. |
 | Thư ký Hội đồng | Tổng hợp minh chứng, biên tập báo cáo, xuất báo cáo nháp. |
-| Ủy viên / Tổ trưởng | Nhập hiện trạng và minh chứng cho tiêu chí được phân công. |
+| Ủy viên | Nhập hiện trạng và minh chứng cho tiêu chí được phân công. |
 | Giáo viên | Tải minh chứng trong phạm vi công việc, không xem toàn bộ dữ liệu. |
 | Khách chỉ đọc | Chỉ xem báo cáo đã phê duyệt khi cần. |
 

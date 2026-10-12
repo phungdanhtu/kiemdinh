@@ -609,7 +609,7 @@ def build_document() -> Document:
         ["Hiệu trưởng / Giám đốc", "Toàn quyền trong đơn vị, quản lý người dùng, phê duyệt báo cáo, xem dashboard và nhật ký theo quyền."],
         ["Chủ tịch Hội đồng TĐG", "Phân công, duyệt nội dung, chốt mức và theo dõi cải tiến."],
         ["Thư ký Hội đồng", "Tổng hợp và xác minh minh chứng, biên tập báo cáo, xuất báo cáo nháp."],
-        ["Ủy viên / Tổ trưởng", "Nhập hiện trạng và minh chứng cho tiêu chí được phân công."],
+        ["Ủy viên", "Nhập hiện trạng và minh chứng cho tiêu chí được phân công."],
         ["Giáo viên", "Tải minh chứng trong phạm vi công việc; không xem toàn bộ dữ liệu của đơn vị."],
         ["Khách chỉ đọc", "Chỉ xem báo cáo đã phê duyệt khi RLS cho phép."],
     ]
@@ -687,7 +687,7 @@ def build_document() -> Document:
     ]:
         add_step(document, step)
 
-    document.add_heading("8.4 Giáo viên / Ủy viên / Tổ trưởng", level=2)
+    document.add_heading("8.4 Giáo viên / Ủy viên", level=2)
     for step in [
         "Vào Việc của tôi để xem tiêu chí được phân công.",
         "Vào Minh chứng > nút dấu cộng để tạo minh chứng từ công việc thường ngày.",

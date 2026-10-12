@@ -14,7 +14,7 @@ export const schoolLevelLabels: Record<string, string> = {
 };
 
 export const roleLabels: Record<string, string> = {
-  MEMBER: "Ủy viên / Tổ trưởng",
+  MEMBER: "Ủy viên",
   PRINCIPAL: "Hiệu trưởng / Giám đốc",
   SECRETARY: "Thư ký Hội đồng",
   SELF_ASSESSMENT_CHAIR: "Chủ tịch Hội đồng TĐG",

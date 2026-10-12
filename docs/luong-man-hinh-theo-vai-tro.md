@@ -39,7 +39,7 @@ Tài khoản có đồng thời vai trò hệ thống và vai trò nhà trườn
 - `/bao-cao`: nhập nhận xét theo tiêu chuẩn, xuất Mẫu 1, Mẫu 2 và các file bổ trợ.
 - `/van-ban-lien-quan`: nhập căn cứ pháp lý ngoài TT57 do nhà trường tự quản lý.
 
-## Ủy viên / Tổ trưởng
+## Ủy viên
 
 - `/viec-cua-toi`: xem tiêu chí được phân công.
 - `/minh-chung`: nộp minh chứng trong phạm vi được phân công.

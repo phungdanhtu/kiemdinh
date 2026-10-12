@@ -71,12 +71,12 @@ select ok(
 
 select throws_ok(
   $$select public.fn_phan_cong_tieu_chi_cho_nguoi_dung('49000000-0000-0000-0000-000000000002', 'mam_non', '49000000-0000-0000-0000-000000000022', array[]::uuid[], 'phu_trach_nhap_lieu')$$,
-  '22023', 'Chỉ được phân công tài khoản đang hoạt động có vai trò Ủy viên/Tổ trưởng hoặc Giáo viên.',
+  '22023', 'Chỉ được phân công tài khoản đang hoạt động có vai trò Ủy viên hoặc Giáo viên.',
   'Khong duoc phan cong tai khoan chi doc'
 );
 select throws_ok(
   $$select public.fn_phan_cong_tieu_chi_cho_nguoi_dung('49000000-0000-0000-0000-000000000002', 'mam_non', '49000000-0000-0000-0000-000000000023', array[]::uuid[], 'phu_trach_nhap_lieu')$$,
-  '22023', 'Chỉ được phân công tài khoản đang hoạt động có vai trò Ủy viên/Tổ trưởng hoặc Giáo viên.',
+  '22023', 'Chỉ được phân công tài khoản đang hoạt động có vai trò Ủy viên hoặc Giáo viên.',
   'Khong duoc phan cong giao vien da ngung hoat dong'
 );
 select lives_ok(

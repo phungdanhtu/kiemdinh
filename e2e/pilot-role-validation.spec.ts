@@ -13,7 +13,7 @@ const roles: Array<{ code: TestRole; label: string }> = [
   { code: "PRINCIPAL", label: "Hiệu trưởng" },
   { code: "SELF_ASSESSMENT_CHAIR", label: "Chủ tịch Hội đồng TĐG" },
   { code: "SECRETARY", label: "Thư ký Hội đồng" },
-  { code: "MEMBER", label: "Ủy viên / Tổ trưởng" },
+  { code: "MEMBER", label: "Ủy viên" },
   { code: "TEACHER", label: "Giáo viên" },
   { code: "VIEWER", label: "Khách (chỉ đọc)" },
 ];

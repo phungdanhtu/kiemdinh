@@ -120,7 +120,7 @@ def add_contents(document: Document) -> None:
         "5. Hướng dẫn cho Thư ký Hội đồng",
         "6. Hướng dẫn cho Chủ tịch Hội đồng",
         "7. Hướng dẫn cho Hiệu trưởng / Giám đốc",
-        "8. Hướng dẫn cho Ủy viên / Tổ trưởng và Khách chỉ đọc",
+        "8. Hướng dẫn cho Ủy viên và Khách chỉ đọc",
         "9. Kho minh chứng",
         "10. Phiếu nội hàm, Gap Board và mô phỏng phương án",
         "11. Kế hoạch cải tiến và Hội đồng TĐG",
@@ -142,7 +142,7 @@ def add_contents(document: Document) -> None:
 def add_role_path_table(document: Document) -> None:
     rows = [
         ["Giáo viên", "Việc của tôi -> Minh chứng", "Nộp minh chứng đúng phạm vi được giao"],
-        ["Ủy viên / Tổ trưởng", "Việc của tôi -> Minh chứng -> Tự đánh giá", "Cập nhật tiêu chí được phân công"],
+        ["Ủy viên", "Việc của tôi -> Minh chứng -> Tự đánh giá", "Cập nhật tiêu chí được phân công"],
         ["Thư ký Hội đồng", "Minh chứng -> Tự đánh giá -> Báo cáo", "Tổng hợp, xác minh và chuẩn bị báo cáo"],
         ["Chủ tịch Hội đồng", "Việc của tôi -> Chờ duyệt -> Hội đồng TĐG", "Duyệt nội dung và chốt mức"],
         ["Hiệu trưởng / Giám đốc", "Tổng quan -> Cài đặt -> Tự đánh giá -> Báo cáo", "Quản lý đơn vị và phê duyệt"],
@@ -349,7 +349,7 @@ def build_document() -> Document:
         "Mở Danh sách thành viên đã đăng ký vào trường.",
         "Chọn ô vai trò của một thành viên để mở danh sách lựa chọn.",
         "Chỉ bấm Lưu vai trò khi có thay đổi.",
-        "Phân công tiêu chí cho Giáo viên, Ủy viên hoặc Tổ trưởng.",
+        "Phân công tiêu chí cho Giáo viên hoặc Ủy viên.",
         "Yêu cầu người dùng tải lại phiên đăng nhập để kiểm tra quyền mới.",
     ]:
         guide.add_step(document, step)
@@ -364,8 +364,8 @@ def build_document() -> Document:
     ]:
         guide.add_step(document, step)
 
-    guide.add_section_heading(document, 8, "Hướng dẫn cho Ủy viên / Tổ trưởng và Khách chỉ đọc")
-    document.add_heading("8.1 Ủy viên / Tổ trưởng", level=2)
+    guide.add_section_heading(document, 8, "Hướng dẫn cho Ủy viên và Khách chỉ đọc")
+    document.add_heading("8.1 Ủy viên", level=2)
     for step in [
         "Vào Việc của tôi để xem tiêu chí được phân công.",
         "Nộp hoặc dùng lại minh chứng cho đúng tiêu chí.",

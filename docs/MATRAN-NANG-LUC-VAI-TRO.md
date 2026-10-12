@@ -11,7 +11,7 @@
 | SELF_ASSESSMENT_CHAIR | Chủ tịch Hội đồng TĐG |
 | SELF_ASSESSMENT_VICE_CHAIR | Phó Chủ tịch Hội đồng TĐG (quyền như Chủ tịch) |
 | SECRETARY | Thư ký Hội đồng |
-| MEMBER | Ủy viên / Tổ trưởng |
+| MEMBER | Ủy viên |
 | TEACHER | Giáo viên |
 | VIEWER | Khách chỉ đọc |
 
