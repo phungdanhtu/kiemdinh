@@ -11,7 +11,7 @@ type EvidenceSubnavItem = {
 const baseItems: EvidenceSubnavItem[] = [
   { key: "list", href: "/minh-chung", label: "Kho minh chứng" },
   { key: "health", href: "/minh-chung/suc-khoe", label: "Kiểm tra tình trạng" },
-  { key: "coverage", href: "/minh-chung/do-phu", label: "Độ phủ 3 năm" },
+  { key: "coverage", href: "/minh-chung/do-phu", label: "Độ phủ theo năm" },
   { key: "carry", href: "/minh-chung/mang-sang", label: "Mang sang năm mới" },
   { key: "verify", href: "/minh-chung/xac-minh", label: "Xác minh minh chứng" },
 ];

@@ -9,6 +9,7 @@ import { LoadingState } from "@/components/ui/loading-state";
 import { toUserMessage } from "@/lib/errors/user-message";
 import { formatEvidenceStatus } from "@/lib/evidence";
 import { sourceYearLabel } from "@/lib/evidence-source-year";
+import { useEvidenceWindow } from "@/components/evidence/use-evidence-window";
 
 type Candidate = {
   id: string;
@@ -38,6 +39,7 @@ export function EvidenceCarryOver() {
   const [result, setResult] = useState<CarryResult | null>(null);
 
   const effectiveYearId = targetYearId || activeYear?.id || "";
+  const evidenceWindow = useEvidenceWindow(supabase, years.find((year) => year.id === effectiveYearId)?.ten);
   const pending = useMemo(() => candidates.filter((item) => !item.da_mang_sang), [candidates]);
 
   const load = useCallback(async () => {
@@ -144,7 +146,12 @@ export function EvidenceCarryOver() {
         </p>
       </section>
 
-      {loadingData ? (
+      {evidenceWindow.loaded && evidenceWindow.windowYears === 0 ? (
+        <Alert tone="info">
+          Từ năm học này minh chứng chỉ được tính theo năm học hiện tại nên không mang minh chứng của năm học khác sang.
+          {evidenceWindow.note ? ` ${evidenceWindow.note}` : ""}
+        </Alert>
+      ) : loadingData ? (
         <LoadingState label="Đang tải danh sách…" />
       ) : candidates.length === 0 ? (
         <EmptyState

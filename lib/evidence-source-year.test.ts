@@ -4,6 +4,7 @@ import {
   sourceYearLabel,
   sourceYearOptions,
   startYearFromSchoolYearName,
+  windowDescription,
 } from "./evidence-source-year";
 
 describe("năm học của minh chứng", () => {
@@ -18,6 +19,15 @@ describe("năm học của minh chứng", () => {
     expect(sourceYearOptions("2026-2027").map((option) => option.value)).toEqual([2026, 2025, 2024, 2023]);
     expect(sourceYearOptions("2026-2027")[0].label).toContain("đang đánh giá");
     expect(sourceYearOptions("hỏng")).toEqual([]);
+  });
+
+  it("từ năm học 2029-2030 chỉ còn năm học hiện tại", () => {
+    expect(sourceYearOptions("2029-2030", 0).map((option) => option.value)).toEqual([2029]);
+    expect(sourceYearOptions("2027-2028", 3).map((option) => option.value)).toEqual([2027, 2026, 2025, 2024]);
+    expect(isSourceYearInWindow("2029-2030", 2028, 0)).toBe(false);
+    expect(isSourceYearInWindow("2029-2030", 2029, 0)).toBe(true);
+    expect(windowDescription(0)).toContain("năm học hiện tại");
+    expect(windowDescription(3)).toContain("3 năm học liền kề");
   });
 
   it("kiểm tra cửa sổ 3 năm", () => {

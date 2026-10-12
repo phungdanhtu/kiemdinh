@@ -8,6 +8,7 @@ import { Alert } from "@/components/ui/alert";
 import { EmptyState } from "@/components/ui/empty-state";
 import { LoadingState } from "@/components/ui/loading-state";
 import { toUserMessage } from "@/lib/errors/user-message";
+import { useEvidenceWindow } from "@/components/evidence/use-evidence-window";
 import { buildCoverage, type CoverageRow } from "@/lib/evidence-coverage";
 
 export function EvidenceCoverage() {
@@ -18,6 +19,7 @@ export function EvidenceCoverage() {
   const [onlyGaps, setOnlyGaps] = useState(false);
 
   const effectiveYearId = selectedYearId || activeYear?.id || "";
+  const evidenceWindow = useEvidenceWindow(supabase, years.find((year) => year.id === effectiveYearId)?.ten);
 
   const load = useCallback(async () => {
     if (!supabase || !profile || !effectiveYearId) return;
@@ -84,6 +86,13 @@ export function EvidenceCoverage() {
           Chỉ hiện tiêu chí còn thiếu
         </label>
       </section>
+
+      {evidenceWindow.loaded && evidenceWindow.windowYears === 0 ? (
+        <Alert tone="info">
+          Từ năm học này minh chứng chỉ được tính theo năm học hiện tại nên bảng chỉ có một cột năm học.
+          {evidenceWindow.note ? ` ${evidenceWindow.note}` : ""}
+        </Alert>
+      ) : null}
 
       <p className="max-w-[80ch] text-sm leading-6 text-[var(--color-graphite)]/72">
         Mỗi ô là số minh chứng hợp lệ trên tổng số minh chứng của tiêu chí theo năm học của minh chứng. Minh chứng hợp lệ là

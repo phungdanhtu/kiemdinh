@@ -10,6 +10,7 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { CoverageTable } from "@/components/evidence/coverage-table";
 import { buildCoverage, type CoverageRow } from "@/lib/evidence-coverage";
 import { sourceYearLabel, sourceYearOptions } from "@/lib/evidence-source-year";
+import { useEvidenceWindow } from "@/components/evidence/use-evidence-window";
 import { toUserMessage } from "@/lib/errors/user-message";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 import {
@@ -98,6 +99,7 @@ export function SupervisionSchoolDetail({ coSoId }: { coSoId: string }) {
   const [reports, setReports] = useState<ReportRow[]>([]);
   const [coverageRows, setCoverageRows] = useState<CoverageRow[]>([]);
   const [sourceYearFilter, setSourceYearFilter] = useState("");
+  const evidenceWindow = useEvidenceWindow(supabase, years.find((year) => year.id === yearId)?.ten);
   const [tabLoading, setTabLoading] = useState(false);
   const [openingId, setOpeningId] = useState<string | null>(null);
 
@@ -267,7 +269,7 @@ export function SupervisionSchoolDetail({ coSoId }: { coSoId: string }) {
   const tabs: Array<{ key: Tab; label: string }> = [
     { key: "assessment", label: "Tự đánh giá" },
     { key: "evidence", label: "Minh chứng" },
-    { key: "coverage", label: "Độ phủ 3 năm" },
+    { key: "coverage", label: "Độ phủ theo năm" },
     { key: "reports", label: "Báo cáo đã phê duyệt" },
   ];
 
@@ -325,7 +327,7 @@ export function SupervisionSchoolDetail({ coSoId }: { coSoId: string }) {
               }}
             >
               <option value="">Tất cả</option>
-              {sourceYearOptions(years.find((year) => year.id === yearId)?.ten).map((option) => (
+              {sourceYearOptions(years.find((year) => year.id === yearId)?.ten, evidenceWindow.windowYears).map((option) => (
                 <option key={option.value} value={option.value}>
                   {option.label}
                 </option>

@@ -83,6 +83,7 @@ const routeCapabilities: Array<{ match: RegExp; capability: PageCapability }> = 
   { match: /^\/quan-tri\/nguoi-tham-gia(?:\/|$)/, capability: "page.admin.participants" },
   { match: /^\/quan-tri\/minh-chung(?:\/|$)/, capability: "page.admin.evidence" },
   { match: /^\/quan-tri\/bo-tieu-chuan(?:\/|$)/, capability: "page.admin.standards" },
+  { match: /^\/quan-tri\/quy-dinh-minh-chung(?:\/|$)/, capability: "page.admin.standards" },
   { match: /^\/quan-tri\/van-hanh(?:\/|$)/, capability: "page.admin.operations" },
   { match: /^\/quan-tri\/giam-sat(?:\/|$)/, capability: "page.admin.supervisors" },
   { match: /^\/quan-tri(?:\/|$)/, capability: "page.admin.overview" },

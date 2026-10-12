@@ -218,5 +218,6 @@ Tài liệu này tóm tắt các quyết định kiến trúc quan trọng qua S
 - Hiệu lực minh chứng xét tại ngày kết thúc năm học của minh chứng, không còn coi minh chứng lịch sử là hết hạn oan (view, hàm kiểm tra, gửi duyệt, kiểm tra tình trạng).
 - Bộ lọc và nút đổi nhãn năm học của minh chứng; màn hình giám sát hiển thị nhãn và lọc theo năm học.
 - Báo cáo độ phủ minh chứng theo tiêu chí và năm học (trường và giám sát).
+- Cửa sổ minh chứng theo quy định (migration 086): năm học bắt đầu đến 2028 dùng 3 năm liền kề, từ 2029 chỉ năm hiện tại; Quản trị hệ thống sửa quy định.
 - Mang minh chứng sang năm học mới: bản ghi mới dùng chung tệp, mã riêng, gắn tiêu chí theo mã và gắn lại vào bản tự đánh giá kế thừa.
 

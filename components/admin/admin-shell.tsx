@@ -24,6 +24,7 @@ const adminNavigation = [
   { href: "/quan-tri/nguoi-tham-gia", label: "Tài khoản người dùng" },
   { href: "/quan-tri/giam-sat", label: "Tài khoản giám sát (Sở, xã)" },
   { href: "/quan-tri/minh-chung", label: "Quản trị minh chứng" },
+  { href: "/quan-tri/quy-dinh-minh-chung", label: "Quy định minh chứng 3 năm" },
   { href: "/quan-tri/bo-tieu-chuan", label: "Bộ tiêu chuẩn" },
   { href: "/quan-tri/van-hanh", label: "Vận hành hệ thống" },
 ] as const;

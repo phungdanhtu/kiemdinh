@@ -26,7 +26,8 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { LoadingState } from "@/components/ui/loading-state";
 import { DEFAULT_PAGE_SIZE, Pagination } from "@/components/ui/pagination";
 import { EvidenceSubnav } from "@/components/evidence/evidence-subnav";
-import { sourceYearLabel, sourceYearOptions } from "@/lib/evidence-source-year";
+import { sourceYearLabel, sourceYearOptions, windowDescription } from "@/lib/evidence-source-year";
+import { useEvidenceWindow } from "@/components/evidence/use-evidence-window";
 
 type EvidenceWithCriteria = Evidence & {
   criteria: Criterion[];
@@ -69,6 +70,10 @@ export function EvidenceWorkspace({ mode = "list" }: { mode?: "list" | "create" 
 
   const activeYear = years.find((year) => year.trang_thai === "dang_hoat_dong");
   const selectedYearId = filters.namHocId || activeYear?.id || years[0]?.id || "";
+  const evidenceWindow = useEvidenceWindow(
+    supabase,
+    years.find((year) => year.id === selectedYearId)?.ten,
+  );
   const hasActiveFilters = Boolean(
       filters.keyword.trim() ||
       filters.namHocId ||
@@ -331,6 +336,7 @@ export function EvidenceWorkspace({ mode = "list" }: { mode?: "list" | "create" 
       {mode === "list" && (evidence.length > 0 || hasActiveFilters) ? (
         <EvidenceFilters
           activeYearId={selectedYearId}
+          windowYears={evidenceWindow.windowYears}
           criteria={criteria}
           filters={filters}
           setFilters={(nextFilters) => {
@@ -451,6 +457,7 @@ function EvidenceCreateForm(props: {
   const [ten, setTen] = useState("");
   const [ngayBanHanh, setNgayBanHanh] = useState("");
   const [namBatDauNguon, setNamBatDauNguon] = useState("");
+  const evidenceWindow = useEvidenceWindow(props.supabase, props.selectedYearName);
   const [ngayHetGiaTri, setNgayHetGiaTri] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [hyperlink, setHyperlink] = useState("");
@@ -822,14 +829,14 @@ function EvidenceCreateForm(props: {
                 onChange={(event) => setNamBatDauNguon(event.target.value)}
               >
                 <option value="">Tự xác định theo ngày ban hành</option>
-                {sourceYearOptions(props.selectedYearName).map((option) => (
+                {sourceYearOptions(props.selectedYearName, evidenceWindow.windowYears).map((option) => (
                   <option key={option.value} value={option.value}>
                     {option.label}
                   </option>
                 ))}
               </select>
               <span className="mt-1 block text-xs font-normal text-[var(--color-graphite)]/65">
-                Tự đánh giá dùng minh chứng của năm học đang đánh giá và 3 năm học liền kề trước đó.
+                {windowDescription(evidenceWindow.windowYears)}
               </span>
             </label>
           </div>
@@ -899,6 +906,7 @@ function CriterionPicker(props: {
 
 function EvidenceFilters(props: {
   activeYearId: string;
+  windowYears: number;
   criteria: Criterion[];
   filters: Filters;
   setFilters: (filters: Filters) => void;
@@ -977,6 +985,7 @@ function EvidenceFilters(props: {
           <option value="">Tất cả</option>
           {sourceYearOptions(
             props.years.find((year) => year.id === (props.filters.namHocId || props.activeYearId))?.ten,
+            props.windowYears,
           ).map((option) => (
             <option key={option.value} value={option.value}>
               {option.label}

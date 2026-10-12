@@ -16,7 +16,8 @@ import {
 import { Alert } from "@/components/ui/alert";
 import { LoadingState } from "@/components/ui/loading-state";
 import { EvidenceAiReview } from "@/components/evidence/evidence-ai-review";
-import { sourceYearLabel, sourceYearOptions } from "@/lib/evidence-source-year";
+import { sourceYearLabel, sourceYearOptions, windowDescription } from "@/lib/evidence-source-year";
+import { useEvidenceWindow } from "@/components/evidence/use-evidence-window";
 
 export function EvidenceDetail({ evidenceId }: { evidenceId: string }) {
   const router = useRouter();
@@ -33,6 +34,7 @@ export function EvidenceDetail({ evidenceId }: { evidenceId: string }) {
   const [schoolYearName, setSchoolYearName] = useState("");
   const [sourceYear, setSourceYear] = useState("");
   const [savingSourceYear, setSavingSourceYear] = useState(false);
+  const evidenceWindow = useEvidenceWindow(supabase, schoolYearName);
 
   const loadDetail = useCallback(async () => {
     if (!supabase) {
@@ -207,7 +209,7 @@ export function EvidenceDetail({ evidenceId }: { evidenceId: string }) {
         </dl>
       </section>
 
-      {sourceYearOptions(schoolYearName).length > 0 ? (
+      {sourceYearOptions(schoolYearName, evidenceWindow.windowYears).length > 0 ? (
         <section className="surface-card grid gap-3 p-5 sm:grid-cols-[1fr_auto] sm:items-end">
           <label className="text-sm font-medium">
             Năm học của minh chứng
@@ -216,15 +218,14 @@ export function EvidenceDetail({ evidenceId }: { evidenceId: string }) {
               value={sourceYear}
               onChange={(event) => setSourceYear(event.target.value)}
             >
-              {sourceYearOptions(schoolYearName).map((option) => (
+              {sourceYearOptions(schoolYearName, evidenceWindow.windowYears).map((option) => (
                 <option key={option.value} value={option.value}>
                   {option.label}
                 </option>
               ))}
             </select>
             <span className="mt-1 block text-xs font-normal text-[var(--color-graphite)]/65">
-              Tự đánh giá dùng minh chứng của năm học đang đánh giá và 3 năm học liền kề trước đó. Hiệu lực được xét tại ngày
-              kết thúc của năm học này.
+              {windowDescription(evidenceWindow.windowYears)} Hiệu lực được xét tại ngày kết thúc của năm học này.
             </span>
           </label>
           <button

@@ -20,6 +20,20 @@ Tài liệu này mô tả migration `081` và `082`.
 ### Khi nào cần năm học lịch sử thật
 Chỉ khi trường muốn lưu trọn bộ hồ sơ tự đánh giá riêng cho từng năm cũ (Mẫu 1, Mẫu 2 của các năm trước). Khi đó tạo bằng chức năng tạo năm học hiện có và nhập dữ liệu theo từng năm; không dùng chéo minh chứng giữa các năm.
 
+### Quy định cửa sổ theo giai đoạn (migration 086)
+Số năm học liền kề được dùng phụ thuộc vào **năm học đang tự đánh giá** và nằm trong bảng `quy_dinh_cua_so_minh_chung` (Quản trị hệ thống sửa ở **Quy định minh chứng 3 năm**):
+
+| Năm học đang đánh giá | Minh chứng được dùng |
+|---|---|
+| 2026-2027, 2027-2028, 2028-2029 (giai đoạn chuyển tiếp) | Năm hiện tại và 3 năm học liền kề trước đó |
+| Từ 2029-2030 | Chỉ năm học hiện tại |
+
+- Năm học hiện tại chưa kết thúc vẫn được dùng, và nội dung của năm hiện tại được giữ nguyên để các chu kỳ sau dùng lại (mang sang hoặc gán nhãn trong cửa sổ của năm đó).
+- Văn bản ban hành lâu năm nhưng còn hiệu lực: nhập ở năm hiện tại, gán nhãn năm hiện tại (cách A).
+- Từ 2029-2030: ô chọn năm chỉ còn năm hiện tại; trang "Mang sang năm mới" báo không áp dụng; độ phủ chỉ một cột năm; trigger và hàm cơ sở dữ liệu từ chối nhãn các năm trước.
+- Quy định áp dụng ở trigger nhãn năm học, báo cáo độ phủ và các hàm mang sang. Không có quy định khớp thì coi là 0 năm liền kề (chặt nhất).
+- Đổi quy định chỉ ảnh hưởng minh chứng tạo hoặc gán nhãn mới, không sửa dữ liệu đã có.
+
 ### Hiệu lực của minh chứng lịch sử (migration 083)
 Hiệu lực được xét tại ngày kết thúc của **năm học mà minh chứng thuộc về**, không phải ngày hôm nay: minh chứng hợp lệ khi chưa có ngày hết giá trị, hoặc ngày hết giá trị không sớm hơn `min(hôm nay, ngày kết thúc năm học của minh chứng)`. Ví dụ minh chứng của 2023-2024 hết giá trị 30/06/2024 vẫn hợp lệ cho tự đánh giá 2026-2027; hết giá trị 01/01/2024 thì không. Quy tắc áp dụng thống nhất ở view minh chứng hợp lệ, các hàm kiểm tra tự đánh giá, bước gửi duyệt và màn hình kiểm tra tình trạng. Với minh chứng của năm đang đánh giá, kết quả giữ nguyên như trước.
 

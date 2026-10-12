@@ -14,9 +14,9 @@ values (
 insert into public.nam_hoc(id, co_so_id, ten, ngay_bat_dau, ngay_ket_thuc, trang_thai)
 values
   ('85000000-0000-0000-0000-000000000110', '85000000-0000-0000-0000-000000000101',
-   '2096-2097', '2096-09-01', '2097-05-31', 'luu_tru'),
+   '2027-2028', '2027-09-01', '2028-05-31', 'luu_tru'),
   ('85000000-0000-0000-0000-000000000111', '85000000-0000-0000-0000-000000000101',
-   '2097-2098', '2097-09-01', '2098-05-31', 'dang_hoat_dong');
+   '2028-2029', '2028-09-01', '2029-05-31', 'dang_hoat_dong');
 
 insert into auth.users(id, email, aud, role, email_confirmed_at, raw_user_meta_data, created_at, updated_at)
 values
@@ -51,16 +51,16 @@ insert into public.minh_chung(
 ) values
   ('85000000-0000-0000-0000-000000000401', '85000000-0000-0000-0000-000000000101', '85000000-0000-0000-0000-000000000110',
    'MC.1.1.01', 'Bien ban 2025', '85000000-0000-0000-0000-000000000101/85000000-0000-0000-0000-000000000110/a.pdf',
-   repeat('a', 64), 100, 'application/pdf', 'da_xac_minh', 2096),
+   repeat('a', 64), 100, 'application/pdf', 'da_xac_minh', 2027),
   ('85000000-0000-0000-0000-000000000402', '85000000-0000-0000-0000-000000000101', '85000000-0000-0000-0000-000000000110',
    'MC.1.1.02', 'Ke hoach 2023', '85000000-0000-0000-0000-000000000101/85000000-0000-0000-0000-000000000110/b.pdf',
-   repeat('b', 64), 100, 'application/pdf', 'cho_xac_minh', 2094),
+   repeat('b', 64), 100, 'application/pdf', 'cho_xac_minh', 2025),
   ('85000000-0000-0000-0000-000000000403', '85000000-0000-0000-0000-000000000101', '85000000-0000-0000-0000-000000000110',
    'MC.1.1.03', 'Van ban 2022', '85000000-0000-0000-0000-000000000101/85000000-0000-0000-0000-000000000110/c.pdf',
-   repeat('c', 64), 100, 'application/pdf', 'da_xac_minh', 2093),
+   repeat('c', 64), 100, 'application/pdf', 'da_xac_minh', 2024),
   ('85000000-0000-0000-0000-000000000404', '85000000-0000-0000-0000-000000000101', '85000000-0000-0000-0000-000000000110',
    'MC.1.1.04', 'Bi tu choi', '85000000-0000-0000-0000-000000000101/85000000-0000-0000-0000-000000000110/d.pdf',
-   repeat('d', 64), 100, 'application/pdf', 'tu_choi', 2096);
+   repeat('d', 64), 100, 'application/pdf', 'tu_choi', 2027);
 
 insert into public.minh_chung_tieu_chi(minh_chung_id, tieu_chi_id, la_tieu_chi_goc)
 select evidence.id, current_setting('test.criterion')::uuid, true
@@ -127,7 +127,7 @@ select is(
                     carried.trang_thai_xac_minh, carried.nam_bat_dau_nguon, carried.ma <> source.ma)
    from public.minh_chung carried join public.minh_chung source on source.id = carried.nguon_minh_chung_id
    where source.id = '85000000-0000-0000-0000-000000000401'),
-  't|t|da_xac_minh|2096|t',
+  't|t|da_xac_minh|2027|t',
   'Ban mang sang dung cung tep, giu trang thai xac minh, nhan nam hoc va co ma rieng'
 );
 

@@ -20,6 +20,8 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   COUNCIL_MEMBER_SAVED: "Lưu thành viên hội đồng",
   COUNCIL_MEMBER_REMOVED: "Bỏ thành viên khỏi hội đồng",
   COUNCIL_MEMBERS_IMPORTED: "Nhập thành viên hội đồng từ Excel",
+  EVIDENCE_WINDOW_RULE_SAVED: "Lưu quy định minh chứng liền kề",
+  EVIDENCE_WINDOW_RULE_REMOVED: "Xóa quy định minh chứng liền kề",
   EVIDENCE_CARRIED_OVER: "Mang minh chứng sang năm học mới",
   EVIDENCE_SOURCE_YEAR_UPDATED: "Đổi năm học của minh chứng",
   ASSESSMENT_SAVED_ATOMIC: "Lưu nội dung tự đánh giá",
