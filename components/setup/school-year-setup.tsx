@@ -8,6 +8,7 @@ import {
   isSupabaseConfigured,
 } from "@/lib/supabase/client";
 import { Alert } from "@/components/ui/alert";
+import { AccountManagerDialog } from "@/components/account/account-manager-dialog";
 import { AiSessionSettings } from "@/components/ai/ai-session-settings";
 import { SchoolPicker } from "@/components/auth/school-picker";
 import { LoadingState } from "@/components/ui/loading-state";
@@ -945,8 +946,10 @@ function UserRoleManager(props: {
               isSaving={saving === user.id}
               key={`${user.id}-${props.userRoles(user).map((role) => role.ma).join("-")}`}
               roles={props.roles}
+              supabase={props.supabase}
               user={user}
               userRoles={props.userRoles(user)}
+              onChanged={props.onChanged}
               onSave={(roleCodes) => updateUserRoles(user.id, roleCodes)}
             />
           ))
@@ -966,10 +969,13 @@ function UserRoleRow(props: {
   currentUserId: string;
   isSaving: boolean;
   roles: Role[];
+  supabase: ReturnType<typeof createBrowserSupabaseClient> | null;
   user: ManagedUser;
   userRoles: Role[];
+  onChanged: () => Promise<void>;
   onSave: (roleCodes: string[]) => Promise<void>;
 }) {
+  const [accountOpen, setAccountOpen] = useState(false);
   const editableRoleCodes = props.roles.map((role) => role.ma);
   const [selectedRoleCodes, setSelectedRoleCodes] = useState<string[]>(
     props.userRoles
@@ -1068,8 +1074,8 @@ function UserRoleRow(props: {
         ) : null}
       </div>
 
-      {hasChanges && canEditRow ? (
-        <div className="flex items-start lg:justify-end">
+      <div className="flex flex-wrap items-start gap-2 lg:justify-end">
+        {hasChanges && canEditRow ? (
           <button
             className="button-primary"
             disabled={props.isSaving}
@@ -1078,7 +1084,20 @@ function UserRoleRow(props: {
           >
             {props.isSaving ? "Đang lưu…" : "Lưu vai trò"}
           </button>
-        </div>
+        ) : null}
+        {canEditRow && props.supabase && !props.userRoles.some((role) => role.ma === "PRINCIPAL" || role.ma === "SYSTEM_ADMIN") ? (
+          <button className="button-secondary" type="button" onClick={() => setAccountOpen(true)}>
+            Quản lý tài khoản
+          </button>
+        ) : null}
+      </div>
+      {accountOpen && props.supabase ? (
+        <AccountManagerDialog
+          nguoiDungId={props.user.id}
+          supabase={props.supabase}
+          onChanged={props.onChanged}
+          onClose={() => setAccountOpen(false)}
+        />
       ) : null}
     </article>
   );

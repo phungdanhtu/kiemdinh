@@ -221,3 +221,8 @@ Tài liệu này tóm tắt các quyết định kiến trúc quan trọng qua S
 - Cửa sổ minh chứng theo quy định (migration 086): năm học bắt đầu đến 2028 dùng 3 năm liền kề, từ 2029 chỉ năm hiện tại; Quản trị hệ thống sửa quy định.
 - Mang minh chứng sang năm học mới: bản ghi mới dùng chung tệp, mã riêng, gắn tiêu chí theo mã và gắn lại vào bản tự đánh giá kế thừa.
 
+
+## Quản lý tài khoản bởi người quản lý (migration 087)
+
+- Quản trị hệ thống, Hiệu trưởng, Chủ tịch/Phó Chủ tịch Hội đồng được cập nhật hồ sơ, đổi email đăng nhập và đặt mật khẩu tạm thời cho người dùng trong phạm vi quyền; Quản trị hệ thống còn sửa vai trò ở mọi trường.
+- Thực hiện bằng hàm SECURITY DEFINER trong CSDL, không dùng khóa service-role; thu hồi phiên đăng nhập và ghi nhật ký (không ghi mật khẩu).

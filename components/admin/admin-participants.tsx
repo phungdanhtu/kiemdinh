@@ -1,7 +1,8 @@
 "use client";
 
-import { Building2, Crown, Settings, UserRound, X } from "lucide-react";
+import { Building2, Crown, KeyRound, Settings, UserRound, X } from "lucide-react";
 import { useCallback, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from "react";
+import { AccountManagerDialog } from "@/components/account/account-manager-dialog";
 import { formatDate, roleLabels } from "@/components/admin/admin-format";
 import { Alert } from "@/components/ui/alert";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -84,6 +85,7 @@ export function AdminParticipants() {
   const [message, setMessage] = useState("");
   const [messageTone, setMessageTone] = useState<"success" | "warning">("warning");
   const [settingsRow, setSettingsRow] = useState<ConfigurableParticipantRow | null>(null);
+  const [accountRow, setAccountRow] = useState<ParticipantRow | null>(null);
   const [settingsDraft, setSettingsDraft] = useState<ParticipantSettingsDraft | null>(null);
   const [pendingSettings, setPendingSettings] = useState<{
     draft: ParticipantSettingsDraft;
@@ -387,17 +389,30 @@ export function AdminParticipants() {
                       </td>
                       <td>{formatDate(row.created_at)}</td>
                       <td>
-                        {isConfigurableParticipant(row) ? (
-                          <button
-                            aria-label={`Cài đặt ${row.ho_ten}`}
-                            className="admin-row-action-button button-secondary min-h-9 gap-2 px-4 py-2 text-xs"
-                            type="button"
-                            onClick={() => openSettings(row)}
-                          >
-                            <Settings aria-hidden="true" className="h-4 w-4" />
-                            Cài đặt
-                          </button>
-                        ) : <span className="admin-cell-meta">Cần xác thực email</span>}
+                        <div className="flex flex-wrap gap-2">
+                          {isConfigurableParticipant(row) ? (
+                            <button
+                              aria-label={`Cài đặt ${row.ho_ten}`}
+                              className="admin-row-action-button button-secondary min-h-9 gap-2 px-4 py-2 text-xs"
+                              type="button"
+                              onClick={() => openSettings(row)}
+                            >
+                              <Settings aria-hidden="true" className="h-4 w-4" />
+                              Cài đặt
+                            </button>
+                          ) : <span className="admin-cell-meta">Cần xác thực email</span>}
+                          {row.nguoi_dung_id && !row.vai_tro_mas.includes("SYSTEM_ADMIN") ? (
+                            <button
+                              aria-label={`Quản lý tài khoản ${row.ho_ten}`}
+                              className="admin-row-action-button button-secondary min-h-9 gap-2 px-4 py-2 text-xs"
+                              type="button"
+                              onClick={() => setAccountRow(row)}
+                            >
+                              <KeyRound aria-hidden="true" className="h-4 w-4" />
+                              Tài khoản
+                            </button>
+                          ) : null}
+                        </div>
                       </td>
                     </tr>
                   ))}
@@ -409,6 +424,18 @@ export function AdminParticipants() {
           <Pagination disabled={loading} page={page} total={total} onPageChange={setPage} />
         </section>
       )}
+
+      {accountRow?.nguoi_dung_id ? (
+        <AccountManagerDialog
+          allowRoleEditing
+          currentRoleCodes={accountRow.vai_tro_mas}
+          key={accountRow.nguoi_dung_id}
+          nguoiDungId={accountRow.nguoi_dung_id}
+          supabase={supabase}
+          onChanged={loadParticipants}
+          onClose={() => setAccountRow(null)}
+        />
+      ) : null}
 
       <ParticipantSettingsDialog
         draft={settingsDraft}
