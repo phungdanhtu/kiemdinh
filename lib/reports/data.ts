@@ -19,6 +19,7 @@ export type ReportSchool = {
   dia_chi: string | null;
   tinh_thanh?: string | null;
   co_quan_quan_ly: string | null;
+  lien_ket_luu_tru_minh_chung?: string | null;
 };
 
 export type ReportSchoolYear = {
@@ -240,7 +241,7 @@ export async function collectReportData(
   ] = await Promise.all([
     supabase
       .from("co_so_giao_duc")
-      .select("id, ten, ma_truong, loai_hinh, cap_hoc, dia_chi, tinh_thanh, co_quan_quan_ly")
+      .select("id, ten, ma_truong, loai_hinh, cap_hoc, dia_chi, tinh_thanh, co_quan_quan_ly, lien_ket_luu_tru_minh_chung")
       .eq("id", profile.co_so_id)
       .maybeSingle(),
     supabase

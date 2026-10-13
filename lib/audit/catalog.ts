@@ -53,6 +53,7 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   USER_ROLE_UPDATED: "Cập nhật vai trò người dùng",
   USER_ROLES_UPDATED: "Cập nhật vai trò người dùng",
   USER_PROFILE_UPDATED: "Cập nhật hồ sơ cá nhân",
+  SCHOOL_EVIDENCE_ARCHIVE_LINK_UPDATED: "Cập nhật nơi lưu trữ bản đầy đủ minh chứng",
   USER_PROFILE_UPDATED_BY_MANAGER: "Quản lý cập nhật hồ sơ người dùng",
   USER_EMAIL_CHANGED_BY_MANAGER: "Quản lý đổi email đăng nhập của người dùng",
   USER_PASSWORD_RESET_BY_MANAGER: "Quản lý đặt lại mật khẩu của người dùng",

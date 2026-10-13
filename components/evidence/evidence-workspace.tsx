@@ -25,6 +25,7 @@ import { Alert } from "@/components/ui/alert";
 import { EmptyState } from "@/components/ui/empty-state";
 import { LoadingState } from "@/components/ui/loading-state";
 import { DEFAULT_PAGE_SIZE, Pagination } from "@/components/ui/pagination";
+import { EvidenceStorageNotice } from "@/components/evidence/evidence-storage-notice";
 import { EvidenceSubnav } from "@/components/evidence/evidence-subnav";
 import { sourceYearLabel, sourceYearOptions, windowDescription } from "@/lib/evidence-source-year";
 import { useEvidenceWindow } from "@/components/evidence/use-evidence-window";
@@ -311,6 +312,7 @@ export function EvidenceWorkspace({ mode = "list" }: { mode?: "list" | "create" 
   return (
     <div className="grid gap-6">
       <EvidenceSubnav active={mode === "create" ? "create" : "list"} />
+      {profile ? <EvidenceStorageNotice schoolId={profile.co_so_id} /> : null}
 
       {message ? <Message text={message} /> : null}
 

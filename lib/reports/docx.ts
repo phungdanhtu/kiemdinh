@@ -314,6 +314,9 @@ export async function buildSelfAssessmentDocx(data: ReportData) {
     p(["PHẦN I. TỔNG QUAN"], { heading: HeadingLevel.HEADING_1 }),
     p([text("Cơ sở giáo dục: ", { bold: true }), data.school.ten]),
     p([text("Năm học: ", { bold: true }), data.year.ten]),
+    ...(data.school.lien_ket_luu_tru_minh_chung
+      ? [p([text("Nơi lưu trữ bản đầy đủ minh chứng: ", { bold: true }), data.school.lien_ket_luu_tru_minh_chung])]
+      : []),
     p([text("Kết quả tự đánh giá: ", { bold: true }), data.giaiTrinh.mucDat]),
     p([text("Giải trình: ", { bold: true }), data.giaiTrinh.lyDo]),
     p(["PHẦN II. TỰ ĐÁNH GIÁ"], { heading: HeadingLevel.HEADING_1 }),
