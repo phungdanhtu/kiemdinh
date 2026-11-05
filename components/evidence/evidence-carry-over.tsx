@@ -141,7 +141,8 @@ export function EvidenceCarryOver() {
         </label>
         <p className="max-w-[80ch] text-sm leading-6 text-[var(--color-graphite)]/72">
           Mang minh chứng của các năm học trước sang năm học này mà không phải tải lại tệp. Bản mới dùng chung tệp gốc
-          (cùng SHA-256), có mã riêng, giữ nhãn năm học và trạng thái xác minh, được gắn các tiêu chí cùng mã của năm học này.
+          (cùng SHA-256), giữ nguyên mã MC, nhãn năm học và trạng thái xác minh, được gắn các tiêu chí cùng mã của năm học này.
+          Nhiều năm học cùng một mã thì được gộp thành một minh chứng gồm nhiều tệp.
           Chỉ minh chứng trong năm học đích và 3 năm học liền kề được liệt kê; minh chứng bị từ chối không được mang sang.
         </p>
       </section>

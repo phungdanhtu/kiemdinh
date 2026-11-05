@@ -47,7 +47,8 @@ Màn hình **Minh chứng → Độ phủ 3 năm** cho từng tiêu chí biết 
 ### Mang minh chứng sang năm học mới (migration 085)
 Màn hình **Minh chứng → Mang sang năm mới** (Hiệu trưởng, Chủ tịch/Phó Chủ tịch, Thư ký).
 - Chọn năm học đích; hệ thống liệt kê minh chứng của năm học khác nằm trong cửa sổ 3 năm của năm đích (không liệt kê minh chứng bị từ chối).
-- Mỗi minh chứng được mang sang tạo một **bản ghi mới ở năm đích dùng chung tệp gốc** (cùng đường dẫn, cùng SHA-256, không sao chép tệp), có mã riêng theo bộ đếm của trường, giữ nhãn năm học và trạng thái xác minh, kèm ghi chú "Mang sang từ MC.x.y.zz" và `nguon_minh_chung_id` để truy vết.
+- Mỗi minh chứng được mang sang tạo một **bản ghi mới ở năm đích dùng chung tệp gốc** (cùng đường dẫn, cùng SHA-256, không sao chép tệp), **giữ nguyên mã MC** (migration 090), giữ nhãn năm học và trạng thái xác minh, kèm ghi chú "Mang sang từ năm học ..." và `nguon_minh_chung_id` để truy vết.
+- Mã là duy nhất theo trường và năm học. Nhiều năm cùng một mã thì năm đích chỉ có một bản ghi: thông tin lấy từ năm gần nhất, tệp của các năm cũ hơn được gộp vào `minh_chung_tep` và giữ trạng thái xác minh riêng của từng tệp.
 - Gắn các tiêu chí tương ứng của năm đích theo **mã tiêu chí**; minh chứng không có tiêu chí tương ứng bị bỏ qua và được báo.
 - Với bản tự đánh giá của năm đích kế thừa từ năm trước (trạng thái nháp hoặc kế thừa chờ cập nhật), minh chứng mang sang được gắn lại vào đúng bản tự đánh giá.
 - Chạy lại không tạo trùng (chỉ mục duy nhất theo năm đích và minh chứng gốc). Minh chứng gốc ở năm cũ không bị thay đổi.

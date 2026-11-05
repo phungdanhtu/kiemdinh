@@ -124,11 +124,11 @@ select is(
 
 select is(
   (select concat_ws('|', carried.storage_path = source.storage_path, carried.hash_tep = source.hash_tep,
-                    carried.trang_thai_xac_minh, carried.nam_bat_dau_nguon, carried.ma <> source.ma)
+                    carried.trang_thai_xac_minh, carried.nam_bat_dau_nguon, carried.ma = source.ma)
    from public.minh_chung carried join public.minh_chung source on source.id = carried.nguon_minh_chung_id
    where source.id = '85000000-0000-0000-0000-000000000401'),
   't|t|da_xac_minh|2027|t',
-  'Ban mang sang dung cung tep, giu trang thai xac minh, nhan nam hoc va co ma rieng'
+  'Ban mang sang dung cung tep, giu trang thai xac minh, nhan nam hoc va giu nguyen ma (migration 090)'
 );
 
 select is(
