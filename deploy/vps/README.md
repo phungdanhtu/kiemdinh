@@ -26,6 +26,7 @@ Chuẩn bị máy chủ một lần (người dùng `app-nen`, thư mục, tệp
 
 ## Giới hạn đã biết
 
-- **Giới hạn tần suất endpoint quan sát phụ thuộc Cloudflare.** `lib/observability/edge-rate-limit.ts` dùng binding `OBSERVABILITY_RATE_LIMITER` của Cloudflare Workers. Trên VPS không có binding này, nên trong môi trường production hàm trả về "không cho phép", tức các endpoint `app/api/observability/auth-failure` và `storage-failure` sẽ từ chối mọi báo cáo. Cần một bộ giới hạn trong tiến trình hoặc cách khác trước khi dựa vào các endpoint này trên VPS. Chưa sửa.
+- **Giới hạn tần suất endpoint quan sát chạy trong tiến trình.** Trên VPS không có binding `OBSERVABILITY_RATE_LIMITER` của Cloudflare, nên `lib/observability/edge-rate-limit.ts` dùng bộ đếm trong bộ nhớ (20 lần/60 giây theo khóa, tối đa 200 lần/phút cho tất cả, tối đa 1.000 khóa). Bộ đếm mất khi khởi động lại dịch vụ và không chia sẻ giữa nhiều tiến trình; ở đây chỉ chạy một tiến trình. Khóa của `auth-failure` lấy từ `cf-connecting-ip`, rồi `x-forwarded-for`; Caddy mặc định ghi đè `x-forwarded-for` bằng địa chỉ thật của máy gọi.
+- **Kiểm tra cùng nguồn gốc (Origin) sau Caddy.** Bản standalone dựng `request.url` từ địa chỉ nghe nội bộ (`http://localhost:4101`), nên `isSameOriginRequest` so thêm Origin với `Host`/`X-Forwarded-Host`/`X-Forwarded-Proto`. Vì vậy Caddy phải truyền các header này (`reverse_proxy` làm sẵn). Đã thử trên bản standalone dựng cục bộ, chưa thử qua Caddy thật.
 - `/api/health` thăm dò Supabase nên trả 503 khi Supabase không với tới được, kể cả khi máy chủ khỏe. Script cài dùng `/login` để kiểm tra bản mới.
 - Migration cơ sở dữ liệu áp **trước** khi chạy bản app mới, và quay lại bản app không hoàn tác migration.

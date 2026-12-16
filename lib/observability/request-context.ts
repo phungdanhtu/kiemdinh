@@ -34,7 +34,27 @@ export function isSameOriginRequest(
   }
 
   try {
-    return new URL(origin).origin === new URL(request.url).origin;
+    const originUrl = new URL(origin).origin;
+    const requestUrl = new URL(request.url);
+
+    if (originUrl === requestUrl.origin) {
+      return true;
+    }
+
+    // Chạy sau reverse proxy (Caddy trên máy chủ riêng): Next standalone dựng
+    // request.url từ địa chỉ nghe nội bộ (http://localhost:PORT), không phải tên miền
+    // công khai. Trình duyệt luôn gửi Host đúng tên miền và trang khác không giả được
+    // Host, nên so Origin với Host/X-Forwarded-* vẫn chống được CSRF.
+    const firstValue = (name: string) =>
+      request.headers.get(name)?.split(",")[0]?.trim() || null;
+    const publicHost = firstValue("x-forwarded-host") ?? firstValue("host");
+    const publicProto = firstValue("x-forwarded-proto") ?? requestUrl.protocol.replace(":", "");
+
+    if (!publicHost || (publicProto !== "http" && publicProto !== "https")) {
+      return false;
+    }
+
+    return originUrl === new URL(`${publicProto}://${publicHost}`).origin;
   } catch {
     return false;
   }
