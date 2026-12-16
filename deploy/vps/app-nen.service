@@ -1,0 +1,33 @@
+# Dịch vụ systemd cho NỀN trên máy chủ riêng (bản build standalone).
+# Cài tại: /etc/systemd/system/app-nen.service
+# TRẠNG THÁI: chưa chạy thử trên Linux. Kiểm tra lại giới hạn RAM/CPU bằng số đo thật.
+[Unit]
+Description=NEN (Next.js standalone)
+After=network.target
+
+[Service]
+User=app-nen
+Group=app-nen
+WorkingDirectory=/srv/apps/nen/current
+EnvironmentFile=/etc/apps/nen.env
+Environment=NODE_ENV=production
+Environment=PORT=4101
+Environment=HOSTNAME=127.0.0.1
+ExecStart=/usr/bin/node server.js
+Restart=on-failure
+RestartSec=3
+
+# Giới hạn tài nguyên (ước tính ban đầu, phải đo lại)
+MemoryHigh=1200M
+MemoryMax=1500M
+CPUQuota=200%
+
+# Cô lập
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/srv/apps/nen
+
+[Install]
+WantedBy=multi-user.target

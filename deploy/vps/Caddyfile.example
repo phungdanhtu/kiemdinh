@@ -1,0 +1,7 @@
+# Mẫu Caddyfile cho NỀN. Cài tại /etc/caddy/Caddyfile rồi:
+#   sudo caddy validate --config /etc/caddy/Caddyfile && sudo systemctl reload caddy
+# TRẠNG THÁI: chưa chạy thử với bản build thật.
+app.nenqa.vn {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:4101
+}

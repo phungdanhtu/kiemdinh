@@ -5,6 +5,7 @@
   "scripts": {
     "build": "node scripts/run-with-node22.mjs next build",
     "build:next": "next build",
+    "build:vps": "node scripts/build-vps-release.mjs",
     "clean:cloudflare": "node scripts/clean-cloudflare-build.mjs",
     "dev": "next dev",
     "start": "next start",

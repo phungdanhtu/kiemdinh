@@ -68,3 +68,5 @@ next-env.d.ts
 !.dev.vars.example
 
 /Minh chứng trường Nguyễn Văn Thuộc
+# Gói phát hành cho máy chủ riêng (npm run build:vps)
+/dist-vps/
