@@ -1,0 +1,4 @@
+# Tep trien khai chay tren Linux: bat buoc LF (CRLF lam hong script/systemd)
+*.sh text eol=lf
+*.service text eol=lf
+deploy/vps/** text eol=lf
