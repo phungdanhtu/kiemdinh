@@ -48,7 +48,11 @@ jobs:
       - if: always()
         run: npx supabase stop --no-backup
 
+  # Đường Cloudflare staging không còn là đường triển khai chính (chạy thẳng VPS,
+  # xem deploy/vps/README.md). Chỉ chạy khi bấm tay (workflow_dispatch); e2e-staging
+  # phụ thuộc job này nên cũng được bỏ qua khi push hoặc pull request.
   deploy-staging:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     needs: [application, database-security]
     timeout-minutes: 20
