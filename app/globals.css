@@ -1271,7 +1271,7 @@ button:disabled {
 
 .admin-user-setting-notice {
   background: var(--color-warning-soft);
-  border-left: 3px solid var(--color-warning);
+  border: 1px solid var(--color-warning);
   color: var(--color-graphite);
   font-size: 0.78rem;
   line-height: 1.65;
@@ -1343,7 +1343,7 @@ button:disabled {
 
 .admin-privacy-note {
   background: var(--color-info-soft);
-  border-left: 3px solid var(--color-electric-cobalt);
+  border: 1px solid var(--color-electric-cobalt);
   color: var(--color-ink-navy);
   font-size: 0.82rem;
   line-height: 1.65;
