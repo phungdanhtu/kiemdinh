@@ -1,4 +1,4 @@
-import archiver from "archiver";
+import { ZipArchive } from "archiver";
 import { createHash } from "node:crypto";
 import { Readable } from "node:stream";
 import { ReportData, ReportSupabaseClient } from "./data";
@@ -74,7 +74,7 @@ export function buildManifest(
  * kèm MANIFEST.json (SHA-256 từng tệp). Trả về luồng để tải thẳng về máy người dùng.
  */
 export async function buildArchivePackage(data: ReportData, supabase: ReportSupabaseClient) {
-  const archive = archiver("zip", { zlib: { level: 6 } });
+  const archive = new ZipArchive({ zlib: { level: 6 } });
   const files: ArchiveManifestFile[] = [];
 
   const addFile = (name: string, content: Uint8Array | string) => {

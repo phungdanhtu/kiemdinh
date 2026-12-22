@@ -24,4 +24,8 @@ const nextConfig: NextConfig = {
 
 export default nextConfig;
 
-import('@opennextjs/cloudflare').then(m => m.initOpenNextCloudflareForDev());
+// OpenNext/Cloudflare chỉ là công cụ phát triển (devDependency): chỉ nạp khi chạy `next dev`,
+// không nạp khi build cho VPS (NEXT_OUTPUT=standalone) hay khi build production.
+if (process.env.NODE_ENV === "development" && !standaloneForVps) {
+  import("@opennextjs/cloudflare").then((m) => m.initOpenNextCloudflareForDev());
+}

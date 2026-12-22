@@ -1,4 +1,4 @@
-import archiver from "archiver";
+import { ZipArchive, type Archiver } from "archiver";
 import { Readable } from "node:stream";
 import { ReportData, ReportSupabaseClient } from "./data";
 import { EvidenceZipStorageError } from "./errors";
@@ -109,7 +109,7 @@ export type ArchiveEntryRecorder = (entry: { bytes: number; content: Uint8Array 
  * minh chứng và gói lưu trữ năm học. Mỗi đợt chỉ giữ tối đa một nhóm tệp trong bộ nhớ.
  */
 export async function appendEvidenceEntries(
-  archive: archiver.Archiver,
+  archive: Archiver,
   data: ReportData,
   supabase: ReportSupabaseClient,
   options: EvidenceZipOptions = {},
@@ -188,7 +188,7 @@ export async function buildEvidenceZip(
   supabase: ReportSupabaseClient,
   options: EvidenceZipOptions = {},
 ) {
-  const archive = archiver("zip", { zlib: { level: 6 } });
+  const archive = new ZipArchive({ zlib: { level: 6 } });
   await appendEvidenceEntries(archive, data, supabase, options);
   void archive.finalize();
   return Readable.toWeb(archive) as ReadableStream<Uint8Array>;
