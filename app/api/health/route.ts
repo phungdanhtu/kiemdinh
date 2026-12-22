@@ -1,3 +1,5 @@
+import { createHash, timingSafeEqual } from "node:crypto";
+import { createClient } from "@supabase/supabase-js";
 import { NextRequest } from "next/server";
 import { logServerError } from "@/lib/observability/logger";
 import {
@@ -51,8 +53,60 @@ const READINESS_PROBES: Record<ReadinessCheck, string> = {
   storage: "/storage/v1/status",
 };
 
+function digest(value: string) {
+  return createHash("sha256").update(value).digest();
+}
+
+function matchesHealthToken(candidate: string) {
+  const expected = process.env.HEALTH_CHECK_TOKEN;
+  if (!expected) return false;
+  // So sánh băm cùng độ dài bằng timingSafeEqual để không lộ độ dài hay nội dung token.
+  return timingSafeEqual(digest(candidate), digest(expected));
+}
+
+async function isSystemAdminSession(authorization: string) {
+  const { supabaseKey, supabaseUrl } = supabaseConfiguration();
+  const client = createClient(supabaseUrl, supabaseKey, {
+    auth: { autoRefreshToken: false, persistSession: false },
+    global: { headers: { Authorization: authorization } },
+  });
+  const { data: userData, error: userError } = await client.auth.getUser();
+  if (userError || !userData.user) return false;
+  const { data, error } = await client.rpc("fn_la_quan_tri_he_thong");
+  return !error && data === true;
+}
+
+/**
+ * Readiness chi tiết chỉ dành cho giám sát (token HEALTH_CHECK_TOKEN) hoặc quản trị hệ thống
+ * đang đăng nhập. Không có thông tin xác thực hợp lệ: trả 404 như thể không có endpoint.
+ * Liveness công khai tối giản nằm ở /api/health/live.
+ */
+async function isAuthorizedForReadiness(request: NextRequest) {
+  const authorization = request.headers.get("authorization");
+  if (!authorization?.startsWith("Bearer ")) return false;
+  const bearer = authorization.slice("Bearer ".length).trim();
+  if (!bearer) return false;
+  if (matchesHealthToken(bearer)) return true;
+
+  try {
+    return await isSystemAdminSession(authorization);
+  } catch {
+    return false;
+  }
+}
+
 export async function GET(request: NextRequest) {
   const requestContext = getRequestContext(request);
+
+  if (!(await isAuthorizedForReadiness(request))) {
+    return new Response(null, {
+      status: 404,
+      headers: {
+        "Cache-Control": "no-store",
+        [REQUEST_ID_HEADER]: requestContext.requestId,
+      },
+    });
+  }
   const entries = Object.entries(READINESS_PROBES) as Array<
     [ReadinessCheck, string]
   >;

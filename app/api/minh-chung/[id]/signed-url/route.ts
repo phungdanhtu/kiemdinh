@@ -175,5 +175,9 @@ export async function POST(
 ) {
   const requestContext = getRequestContext(request);
   const response = await createEvidenceSignedUrl(request, context, requestContext);
-  return withRequestId(response, requestContext.requestId);
+  const result = withRequestId(response, requestContext.requestId);
+  // Phản hồi chứa signed URL (hiệu lực 10 phút): không được để trình duyệt/proxy lưu đệm, kể cả khi lỗi.
+  result.headers.set("Cache-Control", "no-store, private");
+  result.headers.set("Pragma", "no-cache");
+  return result;
 }

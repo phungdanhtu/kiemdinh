@@ -51,8 +51,15 @@ export function AdminOperations() {
     setLoading(true);
     setMessage("");
 
+    const { data: sessionData } = await supabase.auth.getSession();
+    const accessToken = sessionData.session?.access_token;
+
     const [healthResult, auditResult] = await Promise.allSettled([
-      fetch("/api/health", { cache: "no-store" }).then(async (response) => {
+      fetch("/api/health", {
+        cache: "no-store",
+        headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
+      }).then(async (response) => {
+        if (!response.ok && response.status !== 503) throw new Error("health_unavailable");
         const payload = await response.json() as HealthResponse;
         return payload;
       }),

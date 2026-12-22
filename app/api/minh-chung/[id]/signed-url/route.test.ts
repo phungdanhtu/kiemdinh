@@ -93,6 +93,8 @@ describe("API signed URL minh chứng", () => {
   it("yêu cầu đăng nhập", async () => {
     const response = await callRoute(false);
     expect(response.status).toBe(401);
+    // RT-006: kể cả phản hồi lỗi cũng không được lưu đệm.
+    expect(response.headers.get("cache-control")).toBe("no-store, private");
     expect(await response.json()).toMatchObject({ code: "UNAUTHORIZED" });
   });
 
@@ -123,6 +125,9 @@ describe("API signed URL minh chứng", () => {
     const response = await callRoute();
 
     expect(response.status).toBe(200);
+    // RT-006: signed URL không được lưu đệm ở trình duyệt hay proxy.
+    expect(response.headers.get("cache-control")).toBe("no-store, private");
+    expect(response.headers.get("pragma")).toBe("no-cache");
     expect(createSignedUrl).toHaveBeenCalledWith("school-1/year-1/file.pdf", 600);
     expect(rpc).not.toHaveBeenCalledWith("fn_log_user_access", expect.anything());
     expect(rpc).toHaveBeenCalledWith("fn_kiem_tra_gioi_han_api", {
