@@ -5,6 +5,56 @@ import { evidenceFileExtension } from "@/lib/evidence";
 
 const MAX_EXTRACTED_TEXT = 250_000;
 
+// RT-009: chặn "bom giải nén" trước khi giải nén DOCX/XLSX (tệp tải lên tối đa 25 MiB).
+export type ArchiveLimits = {
+  maxEntries: number;
+  maxTotalUncompressedBytes: number;
+  /** Chỉ kiểm tra tỷ lệ nén khi tổng dung lượng sau giải nén vượt ngưỡng này. */
+  ratioCheckFromBytes: number;
+  maxCompressionRatio: number;
+  maxWorksheets: number;
+  maxCells: number;
+};
+
+export const DEFAULT_ARCHIVE_LIMITS: ArchiveLimits = {
+  maxEntries: 2_000,
+  maxTotalUncompressedBytes: 150 * 1024 * 1024,
+  ratioCheckFromBytes: 20 * 1024 * 1024,
+  maxCompressionRatio: 100,
+  maxWorksheets: 50,
+  maxCells: 500_000,
+};
+
+type ZipEntryInternals = { _data?: { compressedSize?: number; uncompressedSize?: number } };
+
+function archiveTooLarge() {
+  return apiErrors.unprocessable(
+    "Tệp có cấu trúc nén bất thường hoặc quá lớn sau khi giải nén nên AI không đọc được. Hãy chuyển sang PDF hoặc rút gọn tệp.",
+  );
+}
+
+/** Kiểm tra danh mục của kho nén (chưa giải nén nội dung) trước khi đọc. */
+export function assertSafeArchive(zip: JSZip, limits: ArchiveLimits = DEFAULT_ARCHIVE_LIMITS) {
+  const entries = Object.values(zip.files);
+  if (entries.length > limits.maxEntries) throw archiveTooLarge();
+
+  let compressed = 0;
+  let uncompressed = 0;
+  for (const entry of entries) {
+    const data = (entry as unknown as ZipEntryInternals)._data;
+    compressed += data?.compressedSize ?? 0;
+    uncompressed += data?.uncompressedSize ?? 0;
+    if (uncompressed > limits.maxTotalUncompressedBytes) throw archiveTooLarge();
+  }
+
+  if (
+    uncompressed > limits.ratioCheckFromBytes
+    && uncompressed / Math.max(compressed, 1) > limits.maxCompressionRatio
+  ) {
+    throw archiveTooLarge();
+  }
+}
+
 export type GeminiEvidencePart =
   | { text: string }
   | { inlineData: { mimeType: string; data: string } };
@@ -29,6 +79,7 @@ function boundedText(value: string) {
 
 async function extractDocx(blob: Blob) {
   const zip = await JSZip.loadAsync(await blob.arrayBuffer());
+  assertSafeArchive(zip);
   const xml = await zip.file("word/document.xml")?.async("text");
   if (!xml) throw apiErrors.unprocessable("Tệp DOCX không có nội dung tài liệu hợp lệ.");
   return boundedText(decodeXmlText(xml
@@ -39,8 +90,17 @@ async function extractDocx(blob: Blob) {
 }
 
 async function extractXlsx(blob: Blob) {
+  const buffer = await blob.arrayBuffer();
+  // Kiểm tra danh mục kho nén bằng JSZip (chưa giải nén) trước khi ExcelJS đọc toàn bộ.
+  assertSafeArchive(await JSZip.loadAsync(buffer));
   const workbook = new ExcelJS.Workbook();
-  await workbook.xlsx.load(await blob.arrayBuffer() as never);
+  await workbook.xlsx.load(buffer as never);
+  if (workbook.worksheets.length > DEFAULT_ARCHIVE_LIMITS.maxWorksheets) throw archiveTooLarge();
+  let cellCount = 0;
+  for (const worksheet of workbook.worksheets) {
+    cellCount += worksheet.rowCount * Math.max(worksheet.columnCount, 1);
+    if (cellCount > DEFAULT_ARCHIVE_LIMITS.maxCells) throw archiveTooLarge();
+  }
   const lines: string[] = [];
   for (const worksheet of workbook.worksheets) {
     lines.push(`[Trang tính: ${worksheet.name}]`);
