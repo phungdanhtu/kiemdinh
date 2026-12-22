@@ -42,6 +42,17 @@ export default function PrivacyPage() {
             </p>
           </section>
           <section>
+            <h2 className="text-xl font-bold text-[var(--color-ink-navy)]">Nhà cung cấp AI (tùy chọn)</h2>
+            <p className="mt-3">
+              Chức năng &ldquo;AI rà soát minh chứng&rdquo; chỉ chạy khi người dùng tự bấm và đã xác nhận đồng ý
+              trước mỗi phiên. Khi đó nội dung tệp minh chứng được đọc từ kho lưu trữ và gửi tới Google
+              (Gemini) bằng API key do chính người dùng nhập trong tab trình duyệt; ứng dụng không lưu
+              API key trên máy chủ. Kết quả AI chỉ để tham khảo, không tự ghi vào hồ sơ. Thời hạn lưu giữ và
+              điều kiện sử dụng dữ liệu tại Google do điều khoản của tài khoản API đó quy định. Không gửi tệp
+              chứa thông tin cá nhân nhạy cảm không cần thiết hoặc tài liệu mật cho AI.
+            </p>
+          </section>
+          <section>
             <h2 className="text-xl font-bold text-[var(--color-ink-navy)]">Lưu giữ và xóa dữ liệu</h2>
             <p className="mt-3">
               Thời hạn lưu giữ do đơn vị vận hành xác định theo nghĩa vụ pháp lý và quy chế nội bộ. Yêu cầu
