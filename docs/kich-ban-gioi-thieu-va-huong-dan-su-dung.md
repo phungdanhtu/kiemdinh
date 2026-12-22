@@ -12,7 +12,7 @@ Sau buổi giới thiệu, người xem cần hiểu được ba điều:
 
 ## 2. Chuẩn bị trước khi trình bày
 
-- Mở sẵn `https://kdclgd.io.vn` và kiểm tra kết nối.
+- Mở sẵn `https://app.nenqa.vn` và kiểm tra kết nối.
 - Chuẩn bị tài khoản Giáo viên, Thư ký Hội đồng, Hiệu trưởng và Quản trị hệ thống.
 - Nếu minh họa chuyển workspace, tài khoản quản trị phải có thêm ít nhất một vai trò nhà trường.
 - Chọn một trường, năm học và cấp học có dữ liệu thống nhất.

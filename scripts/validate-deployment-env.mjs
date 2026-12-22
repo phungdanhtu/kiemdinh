@@ -35,6 +35,9 @@ if (missing.length > 0) {
   process.exit(1);
 }
 
+// Tên miền production chạy trên VPS. Đã ngắt kết nối với kdclgd.io.vn (quyết định ngày 22/12/2026).
+const PRODUCTION_APP_ORIGIN = "https://app.nenqa.vn";
+
 const supabaseUrl = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL);
 const appUrl = new URL(process.env.NEXT_PUBLIC_APP_URL);
 
@@ -51,13 +54,13 @@ if (appUrl.hostname === "localhost" || appUrl.hostname === "127.0.0.1") {
 if (
   environment === "production"
   && (
-    appUrl.origin !== "https://kdclgd.io.vn"
+    appUrl.origin !== PRODUCTION_APP_ORIGIN
     || appUrl.pathname !== "/"
     || appUrl.search
     || appUrl.hash
   )
 ) {
-  console.error("NEXT_PUBLIC_APP_URL production phải là chính xác https://kdclgd.io.vn.");
+  console.error(`NEXT_PUBLIC_APP_URL production phải là chính xác ${PRODUCTION_APP_ORIGIN}.`);
   process.exit(1);
 }
 

@@ -539,7 +539,7 @@ def build_document() -> Document:
         guide.add_bullet(document, item)
 
     guide.add_section_heading(document, 15, "Đường dẫn nhanh và checklist")
-    base_url = "https://kdclgd.io.vn"
+    base_url = "https://app.nenqa.vn"
     paragraph = document.add_paragraph()
     guide.add_hyperlink(paragraph, "Mở hệ thống PDT Quality", base_url)
     route_rows = [

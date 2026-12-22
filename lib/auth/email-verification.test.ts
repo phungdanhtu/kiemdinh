@@ -10,8 +10,8 @@ import {
 
 describe("email verification helpers", () => {
   it("tạo callback xác thực trên đúng domain", () => {
-    expect(buildEmailVerificationRedirectUrl("https://kdclgd.io.vn/"))
-      .toBe("https://kdclgd.io.vn/xac-thuc-email");
+    expect(buildEmailVerificationRedirectUrl("https://app.nenqa.vn/"))
+      .toBe("https://app.nenqa.vn/xac-thuc-email");
   });
 
   it("nhận diện lỗi email chưa xác thực bằng code hoặc message", () => {

@@ -20,7 +20,7 @@ Sau khi triển khai bản mới, thông báo hiển thị sẽ cho biết đang
 
 ## Việc cần làm trên Supabase thật (do chủ dự án hoặc người có quyền)
 
-1. **Authentication → Emails (SMTP Settings):** bật SMTP riêng (ví dụ Resend, tên miền `kdclgd.io.vn` đã xác minh SPF/DKIM). Nếu dùng hook Resend trong repo, triển khai Edge Function `send-email`, đặt secret theo `supabase/functions/env.example` và bật **Send Email Hook**.
+1. **Authentication → Emails (SMTP Settings):** bật SMTP riêng (ví dụ Resend, tên miền `nenqa.vn` đã xác minh SPF/DKIM). Nếu dùng hook Resend trong repo, triển khai Edge Function `send-email`, đặt secret theo `supabase/functions/env.example` và bật **Send Email Hook**.
 2. **Authentication → Rate Limits:** nâng "Rate limit for sending emails" (đề xuất 100/giờ) và "Rate limit for sign-ups and sign-ins" (đề xuất 100 mỗi 5 phút/IP). Các giá trị này đã đặt trong `supabase/config.toml`; môi trường thật chỉ nhận khi bạn đặt trên bảng điều khiển hoặc chạy `supabase config push` có chủ đích.
 3. **Authentication → Sign In / Providers → Email → Minimum password length:** đặt **8** (khớp `config.toml` và form).
 4. Xem **Auth Logs** trong Supabase quanh giờ có lỗi để xác nhận mã lỗi thật.

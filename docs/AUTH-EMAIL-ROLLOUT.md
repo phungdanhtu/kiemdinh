@@ -1,6 +1,6 @@
 # Triển khai email xác thực tài khoản
 
-Tài liệu này áp dụng cho Supabase Auth, Edge Function `send-email`, Resend và ứng dụng production tại `https://kdclgd.io.vn`.
+Tài liệu này áp dụng cho Supabase Auth, Edge Function `send-email`, Resend và ứng dụng production tại `https://app.nenqa.vn` (chạy trên VPS).
 
 ## Thành phần đã thêm
 
@@ -15,15 +15,15 @@ Tài liệu này áp dụng cho Supabase Auth, Edge Function `send-email`, Resen
 
 1. Sao lưu database theo quy trình phát hành hiện hành.
 2. Áp dụng migration `076_admin_auth_accounts.sql` trước khi phát hành giao diện quản trị.
-3. Trong Resend, xác minh domain gửi `kdclgd.io.vn` và hoàn tất các bản ghi SPF, DKIM, DMARC theo hướng dẫn của Resend.
+3. Trong Resend, xác minh domain gửi `nenqa.vn` và hoàn tất các bản ghi SPF, DKIM, DMARC theo hướng dẫn của Resend.
 4. Tạo API key Resend chỉ dùng cho email giao dịch.
 5. Đặt secrets cho Supabase Edge Functions bằng file cục bộ không commit:
 
    ```dotenv
    RESEND_API_KEY=re_xxxxxxxxx
    SEND_EMAIL_HOOK_SECRET=v1,whsec_xxxxxxxxx
-   AUTH_EMAIL_FROM=PDT Academy <no-reply@kdclgd.io.vn>
-   PUBLIC_APP_URL=https://kdclgd.io.vn
+   AUTH_EMAIL_FROM=PDT Academy <no-reply@nenqa.vn>
+   PUBLIC_APP_URL=https://app.nenqa.vn
    ```
 
    ```powershell
@@ -33,8 +33,8 @@ Tài liệu này áp dụng cho Supabase Auth, Edge Function `send-email`, Resen
 
 6. Trong Supabase Dashboard > Authentication:
 
-   - Site URL: `https://kdclgd.io.vn`
-   - Redirect URLs: `https://kdclgd.io.vn/xac-thuc-email` và `https://kdclgd.io.vn/quen-mat-khau`
+   - Site URL: `https://app.nenqa.vn`
+   - Redirect URLs: `https://app.nenqa.vn/xac-thuc-email` và `https://app.nenqa.vn/quen-mat-khau`
    - Bật email confirmation.
    - Đặt thời hạn OTP là 3.600 giây.
    - Đặt thời gian tối thiểu giữa hai email là 60 giây.
@@ -44,7 +44,7 @@ Tài liệu này áp dụng cho Supabase Auth, Edge Function `send-email`, Resen
    `https://<PROJECT_REF>.supabase.co/functions/v1/send-email`
 
    Sao chép secret được Supabase tạo vào `SEND_EMAIL_HOOK_SECRET`, cập nhật Edge Function secret lần cuối, sau đó bật hook.
-8. Deploy ứng dụng Cloudflare với `NEXT_PUBLIC_APP_URL=https://kdclgd.io.vn`. Bộ kiểm tra môi trường sẽ từ chối URL production khác domain này, URL có path, query hoặc fragment.
+8. Build và phát hành bản VPS (`npm run build:vps`, xem `deploy/vps/README.md`) với `NEXT_PUBLIC_APP_URL=https://app.nenqa.vn`. Bộ kiểm tra môi trường sẽ từ chối URL production khác domain này, URL có path, query hoặc fragment.
 9. Kiểm tra nhanh bằng một địa chỉ email mới:
 
    - email có logo, tên người dùng, CTA, link dự phòng, thời hạn và footer;
