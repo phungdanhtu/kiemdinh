@@ -140,6 +140,12 @@ function parseCriterionSuggestion(
   };
 }
 
+/**
+ * Phiên bản văn bản đồng ý gửi nội dung minh chứng cho nhà cung cấp AI (RT-003).
+ * Đổi giá trị này khi nội dung đồng ý thay đổi để buộc người dùng xác nhận lại.
+ */
+export const AI_EVIDENCE_CONSENT_VERSION = "ai-gemini-2026-12-22";
+
 export function parseAiEvidenceReviewRequest(value: unknown): AiEvidenceReviewRequest {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
     throw apiErrors.badRequest("Nội dung JSON gửi lên không hợp lệ.");
@@ -151,10 +157,16 @@ export function parseAiEvidenceReviewRequest(value: unknown): AiEvidenceReviewRe
   if (body.provider !== "gemini") {
     throw apiErrors.unprocessable("Rà soát nội dung tệp hiện hỗ trợ Google Gemini.");
   }
+  if (body.consentVersion !== AI_EVIDENCE_CONSENT_VERSION) {
+    throw apiErrors.unprocessable(
+      "Cần xác nhận đồng ý gửi nội dung tệp cho nhà cung cấp AI trước khi rà soát.",
+    );
+  }
   return {
     evidenceId: uuidSchema.parse(body.evidenceId, "evidenceId"),
     provider: body.provider,
     model: parseAiModel(body.model),
+    consentVersion: body.consentVersion,
   };
 }
 

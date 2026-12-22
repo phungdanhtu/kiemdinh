@@ -79,6 +79,7 @@ export async function requestAiConnectionTest(
 export async function requestAiEvidenceReview(
   accessToken: string,
   evidenceId: string,
+  consentVersion: string,
 ): Promise<AiEvidenceReviewResponse> {
   const config = activeAiProviderConfig(loadAiSessionConfig());
   if (!config.apiKey) {
@@ -99,6 +100,7 @@ export async function requestAiEvidenceReview(
       evidenceId,
       provider: config.provider,
       model: config.model,
+      consentVersion,
     }),
   });
   const body = await response.json().catch(() => ({})) as AiEvidenceReviewResponse | ErrorBody;

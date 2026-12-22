@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { requestAiEvidenceReview } from "@/lib/ai/client";
+import { AI_EVIDENCE_CONSENT_VERSION } from "@/lib/ai/evidence-review";
 import type {
   AiEvidenceReviewResponse,
   EvidenceCitation,
@@ -23,6 +24,7 @@ export function EvidenceAiReview({ evidenceId }: { evidenceId: string }) {
     [],
   );
   const [loading, setLoading] = useState(false);
+  const [consented, setConsented] = useState(false);
   const [message, setMessage] = useState("");
   const [result, setResult] = useState<AiEvidenceReviewResponse | null>(null);
 
@@ -37,7 +39,7 @@ export function EvidenceAiReview({ evidenceId }: { evidenceId: string }) {
       const { data } = await supabase.auth.getSession();
       const accessToken = data.session?.access_token;
       if (!accessToken) throw new Error("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
-      setResult(await requestAiEvidenceReview(accessToken, evidenceId));
+      setResult(await requestAiEvidenceReview(accessToken, evidenceId, AI_EVIDENCE_CONSENT_VERSION));
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Không rà soát được minh chứng bằng AI.");
     } finally {
@@ -59,7 +61,7 @@ export function EvidenceAiReview({ evidenceId }: { evidenceId: string }) {
             Gemini đọc tệp, chỉ ra phần còn thiếu và gợi ý tiêu chí kèm trích dẫn. AI không xác định mức đạt và không tự ghi kết quả vào hồ sơ.
           </p>
         </div>
-        <button className="button-primary" disabled={loading} type="button" onClick={review}>
+        <button className="button-primary" disabled={loading || !consented} type="button" onClick={review}>
           {loading ? "Đang rà soát…" : "AI rà soát minh chứng"}
         </button>
       </div>
@@ -71,6 +73,21 @@ export function EvidenceAiReview({ evidenceId }: { evidenceId: string }) {
             Cài đặt
           </Link>.
         </p>
+        <label className="flex items-start gap-3 text-sm leading-6 text-[var(--color-graphite)]">
+          <input
+            checked={consented}
+            className="mt-1"
+            type="checkbox"
+            onChange={(event) => setConsented(event.target.checked)}
+          />
+          <span>
+            Tôi đã đọc{" "}
+            <Link className="font-semibold text-[var(--color-electric-cobalt)] underline" href="/quyen-rieng-tu">
+              chính sách quyền riêng tư
+            </Link>
+            , hiểu rằng nội dung tệp minh chứng này sẽ được gửi tới Google (Gemini) để xử lý, và xác nhận tệp không chứa thông tin cá nhân nhạy cảm không cần thiết hoặc tài liệu mật.
+          </span>
+        </label>
         {message ? <Alert tone="warning">{message}</Alert> : null}
         {result ? <ReviewResult result={result} /> : null}
       </div>

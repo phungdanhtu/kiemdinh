@@ -66,6 +66,8 @@ export type AiEvidenceReviewRequest = {
   evidenceId: string;
   provider: AiProvider;
   model: string;
+  /** Phiên bản văn bản đồng ý người dùng đã xác nhận trước khi gửi nội dung tệp cho nhà cung cấp AI. */
+  consentVersion: string;
 };
 
 export type AiEvidenceReviewResponse = {

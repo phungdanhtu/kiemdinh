@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildEvidenceReviewInstructions,
   evidenceReviewJsonSchema,
+  AI_EVIDENCE_CONSENT_VERSION,
   parseAiEvidenceReviewRequest,
   parseAiEvidenceReviewResponse,
   type EvidenceReviewCriterion,
@@ -21,12 +22,21 @@ describe("AI evidence review helpers", () => {
       evidenceId,
       provider: "gemini",
       model: "gemini-3.5-flash",
+      consentVersion: AI_EVIDENCE_CONSENT_VERSION,
     })).toMatchObject({ evidenceId, provider: "gemini" });
     expect(() => parseAiEvidenceReviewRequest({
       evidenceId,
       provider: "openai",
       model: "gpt-5.4-mini",
+      consentVersion: AI_EVIDENCE_CONSENT_VERSION,
     })).toThrow("hiện hỗ trợ Google Gemini");
+  });
+
+  // RT-003: không gửi nội dung tệp cho bên thứ ba nếu người dùng chưa xác nhận đồng ý (đúng phiên bản).
+  it("từ chối khi thiếu hoặc sai phiên bản xác nhận đồng ý gửi AI", () => {
+    const base = { evidenceId, provider: "gemini", model: "gemini-3.5-flash" };
+    expect(() => parseAiEvidenceReviewRequest(base)).toThrow("xác nhận đồng ý");
+    expect(() => parseAiEvidenceReviewRequest({ ...base, consentVersion: "phien-ban-cu" })).toThrow("xác nhận đồng ý");
   });
 
   it("cấm AI xác định mức đạt và yêu cầu trích dẫn", () => {

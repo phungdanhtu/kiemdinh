@@ -2,6 +2,7 @@ import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { enforceRateLimit } from "@/lib/api/rate-limit";
 import { createRequestSupabaseClient } from "@/lib/reports/data";
+import { AI_EVIDENCE_CONSENT_VERSION } from "@/lib/ai/evidence-review";
 import { collectEvidenceReviewSource } from "@/lib/ai/evidence-review-data";
 import { prepareEvidenceForGemini } from "@/lib/ai/evidence-content";
 import { POST } from "./route";
@@ -14,7 +15,7 @@ vi.mock("@/lib/ai/evidence-content", () => ({ prepareEvidenceForGemini: vi.fn() 
 const evidenceId = "10000000-0000-4000-8000-000000000001";
 const criterionId = "10000000-0000-4000-8000-000000000002";
 
-function request(withAuth = true) {
+function request(withAuth = true, consent = true) {
   const headers = new Headers({
     "Content-Type": "application/json",
     Origin: "http://localhost",
@@ -24,7 +25,7 @@ function request(withAuth = true) {
   return new NextRequest("http://localhost/api/ai/evidence-review", {
     method: "POST",
     headers,
-    body: JSON.stringify({ evidenceId, provider: "gemini", model: "gemini-3.5-flash" }),
+    body: JSON.stringify({ evidenceId, provider: "gemini", model: "gemini-3.5-flash", ...(consent ? { consentVersion: AI_EVIDENCE_CONSENT_VERSION } : {}) }),
   });
 }
 
@@ -53,6 +54,12 @@ describe("API AI rà soát minh chứng", () => {
   });
 
   afterEach(() => vi.unstubAllGlobals());
+
+  it("không đọc tệp và không gọi AI khi thiếu xác nhận đồng ý (RT-003)", async () => {
+    const response = await POST(request(true, false));
+    expect(response.status).toBe(422);
+    expect(collectEvidenceReviewSource).not.toHaveBeenCalled();
+  });
 
   it("yêu cầu đăng nhập trước khi đọc tệp", async () => {
     expect((await POST(request(false))).status).toBe(401);
